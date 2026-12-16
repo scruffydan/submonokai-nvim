@@ -1,5 +1,8 @@
 local M = {}
 
+local hl = vim.hl or vim.highlight
+local highlight_yank = hl.hl_op or hl.on_yank
+
 local TRANSPARENTS = {
   "Normal",
   "SignColumn",
@@ -78,7 +81,7 @@ local function setup_autocmds(opts, colors)
   on("TextYankPost", {
     desc = "Highlight yanked text",
     callback = function()
-      vim.highlight.on_yank({
+      highlight_yank({
         higroup = 'YankHighlight',
         timeout = 200,
       })
