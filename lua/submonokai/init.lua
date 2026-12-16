@@ -55,8 +55,18 @@ local function apply(opts, colors)
   end
 end
 
-local function setup_autocmds(colors)
+local function setup_autocmds(opts, colors)
   local augroup = vim.api.nvim_create_augroup("Submonokai", { clear = true })
+
+  -- Retire all theme callbacks after another colorscheme loads successfully.
+  vim.api.nvim_create_autocmd('ColorScheme', {
+    group = augroup,
+    callback = function(event)
+      if event.match ~= "submonokai" then
+        vim.api.nvim_clear_autocmds({ group = augroup })
+      end
+    end,
+  })
 
   -- Yank highlight
   vim.api.nvim_create_autocmd('TextYankPost', {
@@ -70,24 +80,16 @@ local function setup_autocmds(colors)
     end,
   })
 
-  -- Dim background when tmux pane loses focus
-  -- Requires `set -g focus-events on` in tmux.conf
-  vim.api.nvim_create_autocmd('FocusLost', {
-    group = augroup,
-    pattern = '*',
-    callback = function()
-      vim.api.nvim_set_hl(0, 'Normal', { fg = colors.fg, bg = colors.black })
-    end,
-  })
-
-  -- Restore background when tmux pane gains focus
-  vim.api.nvim_create_autocmd('FocusGained', {
-    group = augroup,
-    pattern = '*',
-    callback = function()
-      vim.api.nvim_set_hl(0, 'Normal', { fg = colors.fg, bg = colors.bg })
-    end,
-  })
+  -- Dim opaque backgrounds with `set -g focus-events on` in tmux.conf.
+  if not opts.transparent then
+    vim.api.nvim_create_autocmd({ 'FocusLost', 'FocusGained' }, {
+      group = augroup,
+      callback = function(event)
+        local bg = event.event == 'FocusLost' and colors.black or colors.bg
+        vim.api.nvim_set_hl(0, 'Normal', { fg = colors.fg, bg = bg })
+      end,
+    })
+  end
 
   -- Dim cursor line in insert mode
   vim.api.nvim_create_autocmd('InsertEnter', {
@@ -137,7 +139,7 @@ M.load = function()
 
   local colors = require("submonokai.palette")
   apply(M.opts, colors)
-  setup_autocmds(colors)
+  setup_autocmds(M.opts, colors)
 end
 
 return M
