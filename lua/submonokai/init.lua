@@ -127,7 +127,7 @@ M.load = function()
     vim.cmd("hi clear")
   end
 
-  if vim.fn.exists("syntax_on") then
+  if vim.fn.exists("syntax_on") == 1 then
     vim.cmd("syntax reset")
   end
 
