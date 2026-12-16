@@ -58,56 +58,45 @@ end
 local function setup_autocmds(opts, colors)
   local augroup = vim.api.nvim_create_augroup("Submonokai", { clear = true })
 
-  -- Retire all theme callbacks after another colorscheme loads successfully.
-  vim.api.nvim_create_autocmd('ColorScheme', {
-    group = augroup,
-    callback = function(event)
-      if event.match ~= "submonokai" then
-        vim.api.nvim_clear_autocmds({ group = augroup })
-      end
-    end,
-  })
-
-  -- Yank highlight
-  vim.api.nvim_create_autocmd('TextYankPost', {
-    group = augroup,
-    pattern = '*',
-    callback = function()
-      vim.highlight.on_yank({
-        higroup = 'YankHighlight',
-        timeout = 200,
-      })
-    end,
-  })
-
-  -- Dim opaque backgrounds with `set -g focus-events on` in tmux.conf.
-  if not opts.transparent then
-    vim.api.nvim_create_autocmd({ 'FocusLost', 'FocusGained' }, {
+  -- ColorScheme can be replayed or suppressed, so check the active theme
+  -- before applying any highlights as well as when a switch is announced.
+  local function on(events, callback)
+    vim.api.nvim_create_autocmd(events, {
       group = augroup,
       callback = function(event)
-        local bg = event.event == 'FocusLost' and colors.black or colors.bg
-        vim.api.nvim_set_hl(0, 'Normal', { fg = colors.fg, bg = bg })
+        if vim.g.colors_name ~= "submonokai" then
+          vim.api.nvim_clear_autocmds({ group = augroup })
+        elseif callback then
+          callback(event)
+        end
       end,
     })
   end
 
-  -- Dim cursor line in insert mode
-  vim.api.nvim_create_autocmd('InsertEnter', {
-    group = augroup,
-    pattern = '*',
-    callback = function()
-      vim.api.nvim_set_hl(0, 'CursorLine', { bg = colors.black })
-    end,
-  })
+  on("ColorScheme")
 
-  -- Restore cursor line when leaving insert mode
-  vim.api.nvim_create_autocmd('InsertLeave', {
-    group = augroup,
-    pattern = '*',
-    callback = function()
-      vim.api.nvim_set_hl(0, 'CursorLine', { bg = colors.cursorline })
-    end,
-  })
+  on("TextYankPost", function()
+    vim.highlight.on_yank({
+      higroup = "YankHighlight",
+      timeout = 200,
+    })
+  end)
+
+  -- Dim opaque backgrounds with `set -g focus-events on` in tmux.conf.
+  if not opts.transparent then
+    on({ "FocusLost", "FocusGained" }, function(event)
+      local bg = event.event == "FocusLost" and colors.black or colors.bg
+      vim.api.nvim_set_hl(0, "Normal", { fg = colors.fg, bg = bg })
+    end)
+  end
+
+  on("InsertEnter", function()
+    vim.api.nvim_set_hl(0, "CursorLine", { bg = colors.black })
+  end)
+
+  on("InsertLeave", function()
+    vim.api.nvim_set_hl(0, "CursorLine", { bg = colors.cursorline })
+  end)
 end
 
 M.opts = {

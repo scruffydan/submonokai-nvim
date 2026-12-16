@@ -52,6 +52,8 @@ load_theme(true)
 for _, transparent in ipairs({ true, false }) do
   load_theme(transparent)
   assert(not pcall(vim.cmd, "colorscheme submonokai_missing"))
+  fire("ColorScheme") -- Refresh highlights without switching themes.
+  assert(callback_count("InsertEnter") == 1, "refresh removed active callbacks")
   check_focus(transparent)
 
   vim.cmd("colorscheme default")
@@ -63,3 +65,12 @@ for _, transparent in ipairs({ true, false }) do
   end
   assert(callback_count() == 0, "callbacks survived switch")
 end
+
+-- Switching inside a non-nested autocmd suppresses the ColorScheme event.
+load_theme(false)
+vim.cmd("autocmd User ThemeSwitch colorscheme default")
+vim.cmd("doautocmd User ThemeSwitch")
+local normal = highlight("Normal")
+fire("FocusLost")
+assert(vim.deep_equal(highlight("Normal"), normal), "FocusLost changed default after nested switch")
+assert(callback_count() == 0, "stale callbacks survived focus change")
