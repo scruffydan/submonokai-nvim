@@ -49,6 +49,12 @@ for _, transparent in ipairs({ true, false }) do
     check_focus(bg, black)
   end
 
+  local cursorline = highlight("CursorLine")
+  vim.cmd.doautocmd("InsertEnter")
+  assert(highlight("CursorLine").bg == black, "InsertEnter failed to dim CursorLine")
+  vim.cmd.doautocmd("InsertLeave")
+  assert(vim.deep_equal(highlight("CursorLine"), cursorline), "InsertLeave failed to restore CursorLine")
+
   vim.cmd.colorscheme("default")
   assert(callback_count() == 0, "ColorScheme did not clear callbacks")
   check_default()
