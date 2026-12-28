@@ -21,7 +21,7 @@ M.setup = function(opts)
     CursorLine = { bg = c.cursorline },
     CursorLineNr = { fg = c.yellow, bg = opaque(c.black) },
     CursorColumn = { link = "CursorLine" },
-    ColorColumn = { link = "CursorLine" },
+    ColorColumn = { bg = c.cursorline }, -- Not linked, so it stays put when CursorLine dims
     LineNr = { fg = c.linenr, bg = opaque(c.black) },
     SignColumn = { bg = opaque(c.black) },
     WinSeparator = { fg = c.orange },
@@ -33,8 +33,7 @@ M.setup = function(opts)
 
     -- Search
     Search = { fg = c.black, bg = c.yellow },
-    IncSearch = { fg = c.black, bg = c.orange },
-    CurSearch = { link = "IncSearch" },
+    CurSearch = { fg = c.black, bg = c.orange },
 
     -- Yank highlight
     YankHighlight = { fg = c.black, bg = c.yellow },
@@ -91,11 +90,10 @@ M.setup = function(opts)
     -- QuickFix/Location Lists
     QuickFixLine = { bg = c.selection },
     qfLineNr = { fg = c.yellow },
-    qfFileName = { fg = c.cyan },
 
     -- Window/Buffer Management
     WinBar = { link = "Normal" },
-    WinBarNC = { fg = c.comment, bg = opaque(c.bg) },
+    WinBarNC = { fg = c.comment, bg = opaque(c.black) },
 
     -- Syntax
     Comment = { fg = c.comment, italic = opts.italic_comments ~= false },
@@ -162,10 +160,12 @@ M.setup = function(opts)
     ["@type.builtin"] = { link = "@type" },
     ["@module"] = { fg = c.yellow },
     ["@attribute"] = { fg = c.yellow },
+    ["@attribute.builtin"] = { link = "@attribute" },
 
     ["@variable"] = { link = "Identifier" },
     ["@variable.builtin"] = { fg = c.red },
     ["@variable.parameter"] = { fg = c.orange },
+    ["@variable.parameter.builtin"] = { link = "@variable.parameter" },
 
     -- Markup
     ["@markup.heading"] = { fg = c.orange, bold = true },
