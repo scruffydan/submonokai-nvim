@@ -112,9 +112,9 @@ M.setup = function(opts)
     Label = { fg = c.blue },
     Operator = { fg = c.magenta },
     Keyword = { fg = c.cyan },
-    Exception = { link = "Statement" },
+    Exception = { fg = c.magenta },
     PreProc = { fg = c.cyan },
-    Include = { link = "PreProc" },
+    Include = { fg = c.red },
     Define = { link = "PreProc" },
     Macro = { link = "PreProc" },
     PreCondit = { link = "PreProc" },
@@ -123,7 +123,7 @@ M.setup = function(opts)
     Structure = { fg = c.white },
     Typedef = { link = "Keyword" },
     Special = { fg = c.magenta },
-    SpecialChar = { link = "Special" },
+    SpecialChar = { fg = c.orange },
     Tag = { link = "Special" },
     Delimiter = { fg = c.fg },
     SpecialComment = { link = "Comment" },
@@ -143,7 +143,7 @@ M.setup = function(opts)
     ["@constant.builtin"] = { link = "@constant" },
     ["@string"] = { link = "String" },
     ["@string.regexp"] = { fg = c.orange },
-    ["@string.escape"] = { link = "@string.regexp" },
+    ["@string.escape"] = { link = "SpecialChar" },
     ["@string.special"] = { link = "@string.regexp" },
     ["@string.documentation"] = { fg = c.comment },
     ["@character"] = { link = "Character" },
@@ -160,7 +160,7 @@ M.setup = function(opts)
     ["@keyword.return"] = { link = "Statement" },
     ["@keyword.conditional"] = { link = "Conditional" },
     ["@keyword.repeat"] = { link = "Repeat" },
-    ["@keyword.exception"] = { fg = c.magenta },
+    ["@keyword.exception"] = { link = "Exception" },
     ["@label"] = { link = "Label" },
     ["@operator"] = { link = "Operator" },
 
@@ -215,14 +215,14 @@ M.setup = function(opts)
     ["@label.go"] = { link = "@label.c" },
 
     -- TypeScript/JavaScript
-    ["@keyword.import"] = { fg = c.red },
+    ["@keyword.import"] = { link = "Include" },
     ["@keyword.coroutine"] = { link = "@keyword.import" },
 
     -- HTML/JSX
     ["@tag.builtin"] = { link = "@tag" },
 
     -- Additional TreeSitter groups
-    ["@character.special"] = { link = "SpecialChar" },
+    ["@character.special"] = { link = "Special" },
 
     -- LSP Semantic tokens
     -- Types
