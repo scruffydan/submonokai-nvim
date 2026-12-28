@@ -4,7 +4,7 @@ A Monokai color scheme for Neovim, inspired by Sublime Text's default Monokai th
 
 ## Requirements
 
-- Neovim >= 0.8
+- Neovim >= 0.13
 - `termguicolors` enabled
 - Treesitter (recommended for best syntax highlighting)
 

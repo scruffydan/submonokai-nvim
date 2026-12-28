@@ -16,8 +16,7 @@ M.setup = function(opts)
     ColorColumn = { link = "CursorLine" },
     LineNr = { fg = c.linenr, bg = c.black },
     SignColumn = { bg = c.black },
-    VertSplit = { fg = c.orange },
-    WinSeparator = { link = "VertSplit" },
+    WinSeparator = { fg = c.orange },
     Folded = { fg = c.comment, bg = c.fold },
     FoldColumn = { fg = c.comment },
     NonText = { fg = c.nontext },
@@ -170,11 +169,7 @@ M.setup = function(opts)
     ["@type"] = { link = "Type" },
     ["@type.builtin"] = { link = "@type" },
     ["@type.definition"] = { link = "@type" },
-    ["@type.qualifier"] = { link = "@type" },
-    ["@storageclass"] = { link = "@keyword" },
-    ["@structure"] = { link = "@keyword" },
     ["@module"] = { fg = c.yellow },
-    ["@annotation"] = { link = "@keyword" },
     ["@attribute"] = { fg = c.yellow },
 
     ["@variable"] = { link = "Identifier" },
@@ -183,20 +178,7 @@ M.setup = function(opts)
     ["@variable.member"] = { link = "@variable" },
     ["@property"] = { link = "@variable" },
 
-    -- Legacy Tree-sitter capture names
-    ["@string.regex"] = { link = "@string.regexp" },
-    ["@float"] = { link = "@number.float" },
-    ["@method"] = { link = "@function.method" },
-    ["@method.call"] = { link = "@function.method.call" },
-    ["@conditional"] = { link = "@keyword.conditional" },
-    ["@repeat"] = { link = "@keyword.repeat" },
-    ["@include"] = { link = "@keyword.import" },
-    ["@exception"] = { link = "@keyword.exception" },
-    ["@namespace"] = { link = "@module" },
-    ["@parameter"] = { link = "@variable.parameter" },
-    ["@field"] = { link = "@variable.member" },
-
-    -- Markup (newer TreeSitter naming convention)
+    -- Markup
     ["@markup.strong"] = { bold = true },
     ["@markup.italic"] = { italic = true },
     ["@markup.strikethrough"] = { strikethrough = true },
@@ -224,21 +206,6 @@ M.setup = function(opts)
     ["@markup.raw"] = { fg = c.yellow },
     ["@markup.raw.block"] = { link = "@markup.raw" },
 
-    -- Older @text.* naming (link to @markup.*)
-    ["@text"] = { fg = c.fg },
-    ["@text.strong"] = { link = "@markup.strong" },
-    ["@text.emphasis"] = { link = "@markup.italic" },
-    ["@text.underline"] = { link = "@markup.underline" },
-    ["@text.strike"] = { link = "@markup.strikethrough" },
-    ["@text.title"] = { link = "@markup.heading" },
-    ["@text.literal"] = { link = "@markup.raw" },
-    ["@text.uri"] = { link = "@markup.link.url" },
-    ["@text.reference"] = { link = "@markup.link" },
-    ["@text.todo"] = { link = "Todo" },
-    ["@text.note"] = { fg = c.cyan, bold = true },
-    ["@text.warning"] = { fg = c.orange, bold = true },
-    ["@text.danger"] = { fg = c.red, bold = true },
-
     ["@tag"] = { link = "Tag" },
     ["@tag.attribute"] = { fg = c.yellow },
     ["@tag.delimiter"] = { link = "Delimiter" },
@@ -251,40 +218,23 @@ M.setup = function(opts)
     -- Lua
     ["@keyword.luadoc"] = { fg = c.magenta, italic = true },
 
-    -- C/C++
-    ["@preproc"] = { fg = c.comment },
-    ["@preproc.c"] = { fg = c.magenta },
-    ["@preproc.cpp"] = { link = "@preproc.c" },
-
     -- JSON/JSONC
     ["@label.json"] = { fg = c.red },
     ["@label.jsonc"] = { link = "@label.json" },
-
-    -- YAML
-    ["@field.yaml"] = { fg = c.magenta },
 
     -- Go/C labels
     ["@label.c"] = { fg = c.cyan, italic = true },
     ["@label.go"] = { link = "@label.c" },
 
     -- TypeScript/JavaScript
-    ["@keyword.export"] = { fg = c.red },
-    ["@keyword.import"] = { link = "@keyword.export" },
-    ["@keyword.coroutine"] = { link = "@keyword.export" },
+    ["@keyword.import"] = { fg = c.red },
+    ["@keyword.coroutine"] = { link = "@keyword.import" },
 
     -- HTML/JSX
     ["@tag.builtin"] = { link = "@tag" },
 
     -- Additional TreeSitter groups
     ["@character.special"] = { link = "SpecialChar" },
-    ["@parameter.reference"] = { fg = c.fg },
-    ["@text.environment"] = { fg = c.magenta },
-    ["@text.environment.name"] = { fg = c.cyan },
-    ["@text.math"] = { fg = c.fg },
-    ["@symbol"] = { fg = c.blue },
-    ["@define"] = { fg = c.red },
-    ["@todo"] = { link = "Todo" },
-    ["@none"] = {},
 
     -- LSP Semantic tokens
     -- Types

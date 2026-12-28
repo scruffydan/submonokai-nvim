@@ -1,8 +1,5 @@
 local M = {}
 
-local hl = vim.hl or vim.highlight
-local highlight_yank = hl.hl_op or hl.on_yank
-
 local TRANSPARENTS = {
   "Normal",
   "SignColumn",
@@ -33,23 +30,20 @@ local function apply(opts, colors)
   end
 end
 
--- :highlight updates just guibg. Leave user links and intervening changes intact.
+-- Update just the background. Leave user links and intervening changes intact.
 local function background_dimmer(group, color)
-  local id = vim.fn.hlID(group)
+  local dimmed = vim.api.nvim_get_color_by_name(color)
   local original
   return function(dim)
-    if vim.fn.synIDtrans(id) ~= id then
+    local current = vim.api.nvim_get_hl(0, { name = group })
+    if current.link then
       original = nil
-      return
-    end
-
-    local bg = vim.fn.synIDattr(id, "bg#", "gui")
-    if dim and not original then
-      original = bg == "" and "NONE" or bg
-      vim.cmd.highlight(group, "guibg=" .. color)
+    elseif dim and not original then
+      original = current.bg or "NONE"
+      vim.api.nvim_set_hl(0, group, { bg = color, update = true })
     elseif not dim and original then
-      if bg == color:lower() then
-        vim.cmd.highlight(group, "guibg=" .. original)
+      if current.bg == dimmed then
+        vim.api.nvim_set_hl(0, group, { bg = original, update = true })
       end
       original = nil
     end
@@ -79,7 +73,7 @@ local function setup_autocmds(opts, colors)
   on("TextYankPost", {
     desc = "Highlight yanked text",
     callback = function()
-      highlight_yank({
+      vim.hl.hl_op({
         higroup = 'YankHighlight',
         timeout = 200,
       })
@@ -118,8 +112,8 @@ M.setup = function(opts)
 end
 
 M.load = function()
-  if vim.fn.has("nvim-0.8") ~= 1 then
-    vim.notify("submonokai: requires neovim 0.8 or higher")
+  if vim.fn.has("nvim-0.13") ~= 1 then
+    vim.notify("submonokai: requires Neovim 0.13 or higher", vim.log.levels.ERROR)
     return
   end
 
