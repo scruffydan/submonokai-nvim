@@ -2,6 +2,8 @@
 
 A Monokai color scheme for Neovim, inspired by Sublime Text's default Monokai theme.
 
+![SubMonokai in Neovim: Lua code with diagnostics, a dimmed Markdown split, and the Lualine theme](assets/screenshot.png)
+
 ## Requirements
 
 - Neovim >= 0.13
@@ -98,6 +100,17 @@ require("lualine").setup({
 - Neogit
 - Lualine
 - Rainbow Delimiters
+
+## Testing
+
+Run the tests from the repository root with Neovim 0.13 or later:
+
+```sh
+nvim --headless -u NONE -i NONE -n -l tests/focus.lua
+nvim --headless -u NONE -i NONE -n -l tests/syntax.lua
+```
+
+Each test prints nothing and exits with status 0 when it passes.
 
 ---
 
