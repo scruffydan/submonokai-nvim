@@ -43,6 +43,8 @@ require("submonokai").setup({
 vim.cmd.colorscheme("submonokai")
 ```
 
+`italic_comments` applies to syntax, Tree-sitter, and LSP comments. Matching highlights inherit customizations to standard groups such as `Comment` and `Function`.
+
 ## Features
 
 - **Yank highlighting** - Visual feedback when yanking text

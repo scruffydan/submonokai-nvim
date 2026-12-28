@@ -20,23 +20,11 @@ end
 
 local function apply(opts, colors)
   apply_term_colors(colors)
-  local groups = require("submonokai.groups").setup()
+  local groups = require("submonokai.groups").setup(opts)
 
   if opts.transparent then
     for _, group in ipairs(TRANSPARENTS) do
       groups[group].bg = nil
-    end
-  end
-
-  if not opts.italic_comments then
-    if groups["Comment"] then
-      groups["Comment"].italic = nil
-    end
-    if groups["@comment"] then
-      groups["@comment"].italic = nil
-    end
-    if groups["SpecialComment"] then
-      groups["SpecialComment"].italic = nil
     end
   end
 

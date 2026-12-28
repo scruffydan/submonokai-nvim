@@ -2,7 +2,8 @@ local M = {}
 
 local c = require("submonokai.palette")
 
-M.setup = function()
+M.setup = function(opts)
+  opts = opts or {}
   return {
     -- Editor UI
     Normal = { fg = c.fg, bg = c.bg },
@@ -93,7 +94,7 @@ M.setup = function()
     WinBarNC = { fg = c.comment, bg = c.bg },
 
     -- Syntax (simplified - 5 main colors)
-    Comment = { fg = c.comment, italic = true },
+    Comment = { fg = c.comment, italic = opts.italic_comments ~= false },
     Constant = { fg = c.cyan },
     String = { fg = c.yellow },
     Character = { link = "String" },
@@ -130,25 +131,25 @@ M.setup = function()
     Todo = { fg = c.orange, bold = true },
 
     -- TreeSitter highlights (simplified)
-    ["@comment"] = { fg = c.comment, italic = true },
-    ["@punctuation.delimiter"] = { fg = c.fg },
+    ["@comment"] = { link = "Comment" },
+    ["@punctuation.delimiter"] = { link = "Delimiter" },
     ["@punctuation.bracket"] = { link = "@punctuation.delimiter" },
     ["@punctuation.special"] = { link = "@punctuation.delimiter" },
 
-    ["@constant"] = { fg = c.cyan },
+    ["@constant"] = { link = "Constant" },
     ["@constant.builtin"] = { link = "@constant" },
     ["@constant.macro"] = { link = "@constant" },
-    ["@string"] = { fg = c.yellow },
+    ["@string"] = { link = "String" },
     ["@string.regexp"] = { fg = c.orange },
     ["@string.escape"] = { link = "@string.regexp" },
     ["@string.special"] = { link = "@string.regexp" },
     ["@string.documentation"] = { fg = c.comment },
-    ["@character"] = { link = "@string" },
-    ["@number"] = { fg = c.blue },
-    ["@number.float"] = { link = "@number" },
-    ["@boolean"] = { link = "@constant" },
+    ["@character"] = { link = "Character" },
+    ["@number"] = { link = "Number" },
+    ["@number.float"] = { link = "Float" },
+    ["@boolean"] = { link = "Boolean" },
 
-    ["@function"] = { fg = c.yellow },
+    ["@function"] = { link = "Function" },
     ["@function.builtin"] = { fg = c.cyan },
     ["@function.macro"] = { link = "@function" },
     ["@function.call"] = { link = "@function" },
@@ -156,17 +157,17 @@ M.setup = function()
     ["@function.method.call"] = { link = "@function.method" },
     ["@constructor"] = { fg = c.cyan },
 
-    ["@keyword"] = { fg = c.cyan },
+    ["@keyword"] = { link = "Keyword" },
     ["@keyword.function"] = { link = "@keyword" },
     ["@keyword.operator"] = { fg = c.red },
-    ["@keyword.return"] = { link = "@keyword.operator" },
-    ["@keyword.conditional"] = { link = "@keyword.operator" },
-    ["@keyword.repeat"] = { link = "@keyword.operator" },
+    ["@keyword.return"] = { link = "Statement" },
+    ["@keyword.conditional"] = { link = "Conditional" },
+    ["@keyword.repeat"] = { link = "Repeat" },
     ["@keyword.exception"] = { fg = c.magenta },
-    ["@label"] = { fg = c.blue },
-    ["@operator"] = { fg = c.magenta },
+    ["@label"] = { link = "Label" },
+    ["@operator"] = { link = "Operator" },
 
-    ["@type"] = { fg = c.orange },
+    ["@type"] = { link = "Type" },
     ["@type.builtin"] = { link = "@type" },
     ["@type.definition"] = { link = "@type" },
     ["@type.qualifier"] = { link = "@type" },
@@ -176,7 +177,7 @@ M.setup = function()
     ["@annotation"] = { link = "@keyword" },
     ["@attribute"] = { fg = c.yellow },
 
-    ["@variable"] = { fg = c.fg },
+    ["@variable"] = { link = "Identifier" },
     ["@variable.builtin"] = { fg = c.red },
     ["@variable.parameter"] = { fg = c.orange },
     ["@variable.member"] = { link = "@variable" },
@@ -233,14 +234,14 @@ M.setup = function()
     ["@text.literal"] = { link = "@markup.raw" },
     ["@text.uri"] = { link = "@markup.link.url" },
     ["@text.reference"] = { link = "@markup.link" },
-    ["@text.todo"] = { fg = c.orange, bold = true },
+    ["@text.todo"] = { link = "Todo" },
     ["@text.note"] = { fg = c.cyan, bold = true },
     ["@text.warning"] = { fg = c.orange, bold = true },
     ["@text.danger"] = { fg = c.red, bold = true },
 
-    ["@tag"] = { fg = c.magenta },
+    ["@tag"] = { link = "Tag" },
     ["@tag.attribute"] = { fg = c.yellow },
-    ["@tag.delimiter"] = { fg = c.fg },
+    ["@tag.delimiter"] = { link = "Delimiter" },
 
     -- Language-specific TreeSitter highlights
     -- Python
@@ -275,47 +276,47 @@ M.setup = function()
     ["@tag.builtin"] = { link = "@tag" },
 
     -- Additional TreeSitter groups
-    ["@character.special"] = { fg = c.magenta },
+    ["@character.special"] = { link = "SpecialChar" },
     ["@parameter.reference"] = { fg = c.fg },
     ["@text.environment"] = { fg = c.magenta },
     ["@text.environment.name"] = { fg = c.cyan },
     ["@text.math"] = { fg = c.fg },
     ["@symbol"] = { fg = c.blue },
     ["@define"] = { fg = c.red },
-    ["@todo"] = { fg = c.orange, bold = true },
+    ["@todo"] = { link = "Todo" },
     ["@none"] = {},
 
     -- LSP Semantic tokens
     -- Types
-    ["@lsp.type.class"] = { fg = c.orange },
-    ["@lsp.type.decorator"] = { fg = c.yellow },
+    ["@lsp.type.class"] = { link = "Type" },
+    ["@lsp.type.decorator"] = { link = "@attribute" },
     ["@lsp.type.enum"] = { link = "@lsp.type.class" },
-    ["@lsp.type.enumMember"] = { fg = c.cyan },
+    ["@lsp.type.enumMember"] = { link = "Constant" },
     ["@lsp.type.interface"] = { link = "@lsp.type.class" },
-    ["@lsp.type.namespace"] = { fg = c.yellow },
-    ["@lsp.type.parameter"] = { fg = c.orange },
-    ["@lsp.type.property"] = { fg = c.fg },
+    ["@lsp.type.namespace"] = { link = "@module" },
+    ["@lsp.type.parameter"] = { link = "@variable.parameter" },
+    ["@lsp.type.property"] = { link = "Identifier" },
     ["@lsp.type.struct"] = { link = "@lsp.type.class" },
     ["@lsp.type.type"] = { link = "@lsp.type.class" },
     ["@lsp.type.typeParameter"] = { link = "@lsp.type.parameter" },
-    ["@lsp.type.variable"] = { fg = c.fg },
+    ["@lsp.type.variable"] = { link = "Identifier" },
 
     -- Functions and Methods
-    ["@lsp.type.function"] = { fg = c.yellow },
+    ["@lsp.type.function"] = { link = "Function" },
     ["@lsp.type.method"] = { link = "@lsp.type.function" },
     ["@lsp.type.macro"] = { fg = c.cyan },
 
     -- Keywords and Language Constructs
-    ["@lsp.type.keyword"] = { fg = c.cyan },
-    ["@lsp.type.comment"] = { fg = c.comment, italic = true },
-    ["@lsp.type.operator"] = { fg = c.magenta },
+    ["@lsp.type.keyword"] = { link = "Keyword" },
+    ["@lsp.type.comment"] = { link = "Comment" },
+    ["@lsp.type.operator"] = { link = "Operator" },
     ["@lsp.type.modifier"] = { fg = c.cyan },
 
     -- Literals
-    ["@lsp.type.string"] = { fg = c.yellow },
-    ["@lsp.type.number"] = { fg = c.blue },
-    ["@lsp.type.boolean"] = { fg = c.cyan },
-    ["@lsp.type.regexp"] = { fg = c.orange },
+    ["@lsp.type.string"] = { link = "String" },
+    ["@lsp.type.number"] = { link = "Number" },
+    ["@lsp.type.boolean"] = { link = "Boolean" },
+    ["@lsp.type.regexp"] = { link = "@string.regexp" },
 
     -- Additional LSP Types
     ["@lsp.type.event"] = { fg = c.orange },
