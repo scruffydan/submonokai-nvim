@@ -249,8 +249,6 @@ M.setup = function(opts)
     GitSignsAdd = { fg = c.yellow },
     GitSignsChange = { fg = c.orange },
     GitSignsDelete = { fg = c.red },
-    GitSignsAddLn = { fg = c.black, bg = c.yellow },
-    GitSignsChangeLn = { fg = c.black, bg = c.orange },
     GitSignsCurrentLineBlame = { fg = c.comment },
 
     -- NvimTree
