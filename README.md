@@ -7,7 +7,7 @@ A Monokai color scheme for Neovim, inspired by Sublime Text's default Monokai th
 ## Requirements
 
 - Neovim >= 0.13
-- `termguicolors` enabled
+- A terminal with true color support
 - Treesitter (recommended for best syntax highlighting)
 
 ## Installation
@@ -17,6 +17,7 @@ A Monokai color scheme for Neovim, inspired by Sublime Text's default Monokai th
 ```lua
 {
   "scruffydan/submonokai-nvim",
+  lazy = false,
   priority = 1000,
   config = function()
     vim.cmd.colorscheme("submonokai")
@@ -53,7 +54,7 @@ vim.cmd.colorscheme("submonokai")
 - **Focus dimming** - The background dims when a tmux pane loses focus (requires `set -g focus-events on` in tmux.conf). With `transparent = true`, the active window stays transparent through focus changes.
 - **Insert mode cursor line** - With `cursorline` enabled, the line dims in Insert and Replace modes and returns to its previous color on exit, including Ctrl-C.
 - **Inactive window dimming** - Non-focused windows have a slightly dimmed background
-- **Terminal colors** - Full ANSI 16-color palette for terminal buffers
+- **Terminal colors** - Full ANSI 16-color palette for terminal buffers. To change one, set its key before loading the theme, such as `require("submonokai.palette").term_red = "#FF0000"`. Bright colors use `term_bright_red` and so on.
 
 Focus and cursor line dimming preserve custom highlight attributes and leave linked groups alone.
 
@@ -82,7 +83,7 @@ require("lualine").setup({
 | Cyan       | `#00DFF3` | Keywords, imports, constants, builtins |
 | Orange     | `#FF9800` | Types, parameters, string escapes, warnings |
 | Blue       | `#0097F3` | Numbers, labels                     |
-| Grey       | `#75715E` | Comments                            |
+| Comment    | `#75715E` | Comments                            |
 | Black      | `#1D1E19` | Gutter, inactive windows            |
 
 ## Plugin Support
