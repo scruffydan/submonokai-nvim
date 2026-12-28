@@ -43,6 +43,9 @@ M.setup = function(opts)
     Pmenu = { fg = c.fg, bg = c.sidebar },
     PmenuSel = { fg = c.fg, bg = c.selection },
     PmenuThumb = { bg = c.selection },
+    PmenuKind = { fg = c.cyan },
+    PmenuExtra = { fg = c.comment },
+    PmenuMatch = { fg = c.yellow, bold = true },
 
     -- Status/Tab line
     StatusLine = { fg = c.fg, bg = c.sidebar },
@@ -120,25 +123,8 @@ M.setup = function(opts)
     Error = { fg = c.red },
     Todo = { fg = c.orange, bold = true },
 
-    -- Syntax files that bypass the standard groups for imports, async, escapes, and regex
+    -- Go syntax without Tree-sitter
     goImport = { link = "Include" },
-    javaScriptAsync = { link = "@keyword.coroutine" }, -- from after/syntax/javascript.vim
-    typescriptAsyncFor = { link = "@keyword.coroutine" },
-    typescriptAsyncFuncKeyword = { link = "@keyword.coroutine" },
-    typescriptObjectAsyncKeyword = { link = "@keyword.coroutine" },
-    rustAsync = { link = "@keyword.coroutine" },
-    rustAwait = { link = "@keyword.coroutine" },
-    cssSpecialCharQ = { link = "SpecialChar" },
-    cssSpecialCharQQ = { link = "SpecialChar" },
-    cssUnicodeEscape = { link = "SpecialChar" },
-    goSpecialString = { link = "SpecialChar" },
-    javaScriptSpecial = { link = "SpecialChar" },
-    jsonEscape = { link = "SpecialChar" },
-    pythonEscape = { link = "SpecialChar" },
-    rustEscape = { link = "SpecialChar" },
-    typescriptSpecial = { link = "SpecialChar" },
-    javaScriptRegexpString = { link = "@string.regexp" },
-    typescriptRegexpString = { link = "@string.regexp" },
 
     -- Tree-sitter highlights
     ["@punctuation.special"] = { link = "Delimiter" },
@@ -249,8 +235,6 @@ M.setup = function(opts)
     GitSignsAdd = { fg = c.yellow },
     GitSignsChange = { fg = c.orange },
     GitSignsDelete = { fg = c.red },
-    GitSignsAddLn = { fg = c.black, bg = c.yellow },
-    GitSignsChangeLn = { fg = c.black, bg = c.orange },
     GitSignsCurrentLineBlame = { fg = c.comment },
 
     -- NvimTree
@@ -289,6 +273,9 @@ M.setup = function(opts)
     CmpItemKindProperty = { link = "CmpItemAbbr" },
     CmpItemKindText = { link = "CmpItemAbbr" },
     CmpItemKindSnippet = { fg = c.orange },
+
+    -- blink.cmp (its other groups follow the Pmenu groups)
+    BlinkCmpLabelMatch = { link = "PmenuMatch" },
 
     -- Indent Blankline
     IblScope = { fg = c.comment },

@@ -61,20 +61,6 @@ local function setup_autocmds(opts, colors)
   on("TextYankPost", "Highlight yanked text", function()
     vim.hl.hl_op({ higroup = "YankHighlight", timeout = 200 })
   end)
-
-  -- Neovim drops a dark theme here without a ColorScheme event, but keeps its extra groups.
-  vim.api.nvim_create_autocmd("OptionSet", {
-    group = augroup,
-    pattern = "background",
-    nested = true,
-    desc = "Load the default theme when switching to a light background",
-    callback = function()
-      -- YankHighlight is empty if the user cleared the theme with :highlight clear.
-      if not vim.g.colors_name and next(vim.api.nvim_get_hl(0, { name = "YankHighlight" })) then
-        vim.cmd.colorscheme("default")
-      end
-    end,
-  })
 end
 
 local defaults = {
