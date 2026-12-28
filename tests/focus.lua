@@ -76,6 +76,9 @@ assert(vim.fn.synIDattr(vim.fn.hlID("CursorLine"), "bg", "gui") == "DarkBlue", "
 vim.api.nvim_set_hl(0, "Normal", { fg = "#abcdef", bg = "#222222" })
 vim.api.nvim_set_hl(0, "Normal", { bg = "bg", update = true })
 check_focus(0x222222, black) -- "bg" on Normal refers to itself.
+vim.cmd("highlight Normal guibg=NONE")
+vim.cmd("highlight Normal guibg=bg")
+check_focus(nil, black) -- Here it refers to nothing.
 vim.api.nvim_set_hl(0, "CursorLine", { link = "Visual" })
 check_insert("i<Esc>", false)
 assert(vim.api.nvim_get_hl(0, { name = "CursorLine" }).link == "Visual", "lost CursorLine link")
@@ -107,6 +110,16 @@ for _, transparent in ipairs({ true, false }) do
   check_default()
 end
 
+-- Reloading in insert mode keeps the cursor line dim.
 vim.cmd.colorscheme("submonokai")
+local reloaded
+vim.keymap.set("i", "<F2>", function()
+  vim.cmd.colorscheme("submonokai")
+  reloaded = highlight("CursorLine").bg
+end)
+vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("i<F2><Esc>", true, false, true), "mx", false)
+assert(reloaded == black, "reload in insert mode brightened CursorLine")
+assert(highlight("CursorLine").bg ~= black, "CursorLine stayed dim after a reload in insert mode")
+
 vim.cmd("noautocmd colorscheme default")
 check_default()

@@ -13,6 +13,19 @@ vim.cmd.colorscheme("submonokai")
 assert(vim.g.terminal_color_1 == "#123456" and vim.g.terminal_color_15 == "#654321", "ignored term_* changes")
 palette.term_red, palette.term_bright_white = term_red, term_bright_white
 
+-- Switching themes should remove those colors, but not the ones the next theme sets.
+assert(not pcall(vim.cmd.colorscheme, "submonokai_missing"))
+assert(vim.g.terminal_color_1 == "#123456", "a missing theme cleared the terminal colors")
+vim.cmd.colorscheme("default")
+assert(vim.g.terminal_color_1 == nil, "terminal colors survived switch")
+vim.cmd.colorscheme("unokai")
+local unokai_red = vim.g.terminal_color_1
+palette.term_red = unokai_red
+vim.cmd.colorscheme("submonokai")
+vim.cmd.colorscheme("unokai")
+assert(unokai_red and vim.g.terminal_color_1 == unokai_red, "cleared a color set by the next theme")
+palette.term_red = term_red
+
 for _, italic in ipairs({ false, true }) do
   require("submonokai").setup({ italic_comments = italic })
   vim.cmd.colorscheme("submonokai")

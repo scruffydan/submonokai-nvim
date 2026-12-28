@@ -10,8 +10,8 @@ local function term_colors(colors)
   return result
 end
 
-local function apply(opts, colors)
-  for i, color in pairs(term_colors(colors)) do
+local function apply(opts, terminal)
+  for i, color in pairs(terminal) do
     vim.g["terminal_color_" .. i] = color
   end
   for group, setting in pairs(require("submonokai.groups").setup(opts)) do
@@ -25,7 +25,7 @@ local function background_dimmer(group, color)
   local original
   -- Unlike nvim_set_hl, :highlight keeps separate cterm styles and allows "bg" when Normal has none.
   local function set_bg(bg)
-    vim.cmd.highlight({ args = { group, "guibg=" .. vim.fn.string(bg) } })
+    vim.cmd.highlight({ args = { group, "guibg=" .. bg } })
   end
   return function(dim)
     local current = vim.api.nvim_get_hl(0, { name = group })
@@ -36,8 +36,9 @@ local function background_dimmer(group, color)
       original = vim.fn.synIDattr(vim.fn.hlID(group), "bg", "gui")
       if original == "" then
         original = "NONE"
-      elseif group == "Normal" and original:lower():find("^b[ga]") then
-        original = ("#%06x"):format(current.bg) -- "bg" would refer to the dimmed color.
+      elseif group == "Normal" and original == "bg" then
+        -- "bg" would refer to the dimmed color.
+        original = current.bg and ("#%06x"):format(current.bg) or "NONE"
       end
       set_bg(color)
     elseif not dim and original then
@@ -49,8 +50,18 @@ local function background_dimmer(group, color)
   end
 end
 
-local function setup_autocmds(opts, colors)
+local function setup_autocmds(opts, colors, terminal)
   local augroup = vim.api.nvim_create_augroup("Submonokai", { clear = true })
+
+  local function clear_terminal()
+    for i, color in pairs(terminal) do
+      -- Keep a color that the user has changed.
+      if vim.g["terminal_color_" .. i] == color then
+        vim.g["terminal_color_" .. i] = nil
+      end
+    end
+    terminal = {}
+  end
 
   -- ColorScheme can be replayed or suppressed, so check the active theme
   -- before applying any highlights as well as when a switch is announced.
@@ -60,12 +71,7 @@ local function setup_autocmds(opts, colors)
     options.callback = function(event)
       if vim.g.colors_name ~= "submonokai" then
         vim.api.nvim_clear_autocmds({ group = augroup })
-        for i, color in pairs(term_colors(colors)) do
-          -- Keep a color that the new theme or the user has set.
-          if vim.g["terminal_color_" .. i] == color then
-            vim.g["terminal_color_" .. i] = nil
-          end
-        end
+        clear_terminal()
       elseif callback then
         callback(event)
       end
@@ -75,17 +81,27 @@ local function setup_autocmds(opts, colors)
 
   on("ColorScheme", { desc = "Clean up when switching themes" })
 
+  -- Run before the next theme sets its own colors. This event also fires for missing themes.
+  on("ColorSchemePre", {
+    desc = "Clear terminal colors before switching themes",
+    callback = function(event)
+      if vim.list_contains(vim.fn.getcompletion("", "color"), event.match) then
+        clear_terminal()
+      end
+    end,
+  })
+
   on("TextYankPost", {
     desc = "Highlight yanked text",
     callback = function()
       vim.hl.hl_op({
-        higroup = 'YankHighlight',
+        higroup = "YankHighlight",
         timeout = 200,
       })
     end,
   })
 
-  -- Dim opaque backgrounds with `set -g focus-events on` in tmux.conf.
+  -- Dim opaque backgrounds. tmux needs `set -g focus-events on` for this.
   if not opts.transparent then
     local dim_normal = background_dimmer("Normal", colors.black)
     on({ "FocusLost", "FocusGained" }, {
@@ -98,13 +114,15 @@ local function setup_autocmds(opts, colors)
 
   -- Ctrl-C skips InsertLeave, but still triggers ModeChanged.
   local dim_cursorline = background_dimmer("CursorLine", colors.black)
+  local function update_cursorline()
+    dim_cursorline(vim.api.nvim_get_mode().mode:find("^[iR]") ~= nil)
+  end
   on("ModeChanged", {
     pattern = { "*:[iR]*", "[iR]*:*" },
     desc = "Dim the cursor line in insert mode",
-    callback = function()
-      dim_cursorline(vim.api.nvim_get_mode().mode:find("^[iR]") ~= nil)
-    end,
+    callback = update_cursorline,
   })
+  update_cursorline() -- The theme can be reloaded in insert mode.
 end
 
 local defaults = {
@@ -129,8 +147,9 @@ M.load = function()
   vim.g.colors_name = "submonokai"
 
   local colors = require("submonokai.palette")
-  apply(M.opts, colors)
-  setup_autocmds(M.opts, colors)
+  local terminal = term_colors(colors)
+  apply(M.opts, terminal)
+  setup_autocmds(M.opts, colors, terminal)
 end
 
 return M
