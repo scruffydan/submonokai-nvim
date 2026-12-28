@@ -5,7 +5,7 @@ local c = {
   -- Base colors
   bg = "#272822",
   fg = "#F8F8F2",
-  cursor = "#383830",
+  cursorline = "#383830",
   selection = "#49483E",
   comment = "#75715E",
   sidebar = "#171714",
@@ -34,17 +34,11 @@ local c = {
 c.white = c.fg
 
 -- Extended palette for UI
-c.gutter_fg = c.comment
 c.nontext = c.selection
-c.cursorline = c.cursor
 c.linenr = c.comment
-c.visual = c.selection
-c.search = c.yellow
 c.statusline = c.sidebar
-c.menu_bg = c.bg
 c.menu_sel = c.selection
-c.fold = c.cursor
-c.split = c.black
+c.fold = c.cursorline
 
 -- Diagnostics
 c.diag_error = c.red
