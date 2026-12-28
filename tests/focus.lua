@@ -110,7 +110,13 @@ for _, transparent in ipairs({ true, false }) do
   check_default()
 end
 
--- Reloading in insert mode keeps the cursor line dim.
+-- Reloading in insert mode keeps the cursor line dim, and keeps the user's own color.
+vim.api.nvim_create_autocmd("ColorScheme", {
+  pattern = "submonokai",
+  callback = function()
+    vim.api.nvim_set_hl(0, "CursorLine", { bg = "#223344" })
+  end,
+})
 vim.cmd.colorscheme("submonokai")
 local reloaded
 vim.keymap.set("i", "<F2>", function()
@@ -119,7 +125,11 @@ vim.keymap.set("i", "<F2>", function()
 end)
 vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("i<F2><Esc>", true, false, true), "mx", false)
 assert(reloaded == black, "reload in insert mode brightened CursorLine")
-assert(highlight("CursorLine").bg ~= black, "CursorLine stayed dim after a reload in insert mode")
+assert(highlight("CursorLine").bg == 0x223344, "reload in insert mode lost a custom CursorLine")
 
 vim.cmd("noautocmd colorscheme default")
 check_default()
+
+vim.cmd.colorscheme("submonokai")
+vim.o.background = "light" -- Neovim drops the theme without a ColorScheme event.
+assert(callback_count() == 0 and vim.g.terminal_color_1 == nil, "light background did not clean up")

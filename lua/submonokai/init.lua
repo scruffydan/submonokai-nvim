@@ -53,14 +53,15 @@ end
 local function setup_autocmds(opts, colors, terminal)
   local augroup = vim.api.nvim_create_augroup("Submonokai", { clear = true })
 
+  local installed = true
   local function clear_terminal()
-    for i, color in pairs(terminal) do
+    for i, color in pairs(installed and terminal or {}) do
       -- Keep a color that the user has changed.
       if vim.g["terminal_color_" .. i] == color then
         vim.g["terminal_color_" .. i] = nil
       end
     end
-    terminal = {}
+    installed = false
   end
 
   -- ColorScheme can be replayed or suppressed, so check the active theme
@@ -79,15 +80,33 @@ local function setup_autocmds(opts, colors, terminal)
     vim.api.nvim_create_autocmd(events, options)
   end
 
-  on("ColorScheme", { desc = "Clean up when switching themes" })
+  local dim_cursorline = background_dimmer("CursorLine", colors.black)
+  local function update_cursorline()
+    dim_cursorline(vim.api.nvim_get_mode().mode:find("^[iR]") ~= nil)
+  end
 
-  -- Run before the next theme sets its own colors. This event also fires for missing themes.
+  -- When reloading in insert mode, dim after the user's own ColorScheme changes.
+  on("ColorScheme", {
+    desc = "Clean up when switching themes, or dim the cursor line after a reload",
+    callback = update_cursorline,
+  })
+
+  -- This clears the theme without a ColorScheme event.
+  on("OptionSet", { pattern = "background", desc = "Clean up when switching to a light background" })
+
   on("ColorSchemePre", {
-    desc = "Clear terminal colors before switching themes",
-    callback = function(event)
-      if vim.list_contains(vim.fn.getcompletion("", "color"), event.match) then
-        clear_terminal()
-      end
+    desc = "Clear terminal colors before the next theme sets its own",
+    callback = function()
+      clear_terminal()
+      -- This event also fires for missing themes, so restore the colors if nothing loaded.
+      vim.schedule(function()
+        if vim.g.colors_name == "submonokai" then
+          for i, color in pairs(terminal) do
+            vim.g["terminal_color_" .. i] = vim.g["terminal_color_" .. i] or color
+          end
+          installed = true
+        end
+      end)
     end,
   })
 
@@ -113,16 +132,11 @@ local function setup_autocmds(opts, colors, terminal)
   end
 
   -- Ctrl-C skips InsertLeave, but still triggers ModeChanged.
-  local dim_cursorline = background_dimmer("CursorLine", colors.black)
-  local function update_cursorline()
-    dim_cursorline(vim.api.nvim_get_mode().mode:find("^[iR]") ~= nil)
-  end
   on("ModeChanged", {
     pattern = { "*:[iR]*", "[iR]*:*" },
     desc = "Dim the cursor line in insert mode",
     callback = update_cursorline,
   })
-  update_cursorline() -- The theme can be reloaded in insert mode.
 end
 
 local defaults = {
