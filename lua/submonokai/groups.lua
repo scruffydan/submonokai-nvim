@@ -3,8 +3,6 @@ local M = {}
 local c = require("submonokai.palette")
 
 M.setup = function(opts)
-  opts = opts or {}
-
   local function opaque(color)
     if not opts.transparent then
       return color
@@ -15,19 +13,19 @@ M.setup = function(opts)
   return {
     -- Editor UI
     Normal = { fg = c.fg, bg = opaque(c.bg) },
-    NormalNC = { fg = c.fg, bg = c.black },  -- Dimmed background for inactive windows
+    NormalNC = { bg = c.black },  -- Dimmed background for inactive windows
     NormalFloat = { link = "Normal" },
     Cursor = { fg = c.bg, bg = c.fg },
     CursorLine = { bg = c.cursorline },
     CursorLineNr = { fg = c.yellow, bg = opaque(c.black) },
     CursorColumn = { link = "CursorLine" },
     ColorColumn = { bg = c.cursorline }, -- Not linked, so it stays put when CursorLine dims
-    LineNr = { fg = c.linenr, bg = opaque(c.black) },
+    LineNr = { fg = c.comment, bg = opaque(c.black) },
     SignColumn = { bg = opaque(c.black) },
     WinSeparator = { fg = c.orange },
-    Folded = { fg = c.comment, bg = c.fold },
+    Folded = { fg = c.comment, bg = c.cursorline },
     FoldColumn = { fg = c.comment, bg = opaque(c.black) },
-    NonText = { fg = c.nontext },
+    NonText = { fg = c.selection },
     SpecialKey = { fg = c.orange },
     EndOfBuffer = { fg = c.bg },
 
@@ -43,12 +41,12 @@ M.setup = function(opts)
 
     -- Popup menu
     Pmenu = { fg = c.fg, bg = c.sidebar },
-    PmenuSel = { fg = c.fg, bg = c.menu_sel },
+    PmenuSel = { fg = c.fg, bg = c.selection },
     PmenuThumb = { bg = c.selection },
 
     -- Status/Tab line
-    StatusLine = { fg = c.fg, bg = c.statusline },
-    StatusLineNC = { fg = c.comment, bg = c.statusline },
+    StatusLine = { fg = c.fg, bg = c.sidebar },
+    StatusLineNC = { fg = c.comment, bg = c.sidebar },
     TabLineSel = { fg = c.fg, bg = c.bg },
     WildMenu = { fg = c.black, bg = c.yellow },
 
@@ -93,10 +91,10 @@ M.setup = function(opts)
 
     -- Window/Buffer Management
     WinBar = { link = "Normal" },
-    WinBarNC = { fg = c.comment, bg = opaque(c.black) },
+    WinBarNC = { fg = c.comment, bg = c.black },
 
     -- Syntax
-    Comment = { fg = c.comment, italic = opts.italic_comments ~= false },
+    Comment = { fg = c.comment, italic = opts.italic_comments },
     Constant = { fg = c.cyan },
     String = { fg = c.yellow },
     Character = { link = "String" },
@@ -111,7 +109,7 @@ M.setup = function(opts)
     PreProc = { fg = c.cyan },
     Type = { fg = c.orange },
     StorageClass = { link = "Keyword" },
-    Structure = { fg = c.white },
+    Structure = { fg = c.fg },
     Typedef = { link = "Keyword" },
     Special = { fg = c.magenta },
     SpecialChar = { fg = c.orange },
@@ -142,7 +140,7 @@ M.setup = function(opts)
     javaScriptRegexpString = { link = "@string.regexp" },
     typescriptRegexpString = { link = "@string.regexp" },
 
-    -- TreeSitter highlights
+    -- Tree-sitter highlights
     ["@punctuation.special"] = { link = "Delimiter" },
 
     ["@constant.builtin"] = { link = "@constant" },
@@ -180,7 +178,7 @@ M.setup = function(opts)
     ["@tag.attribute"] = { fg = c.yellow },
     ["@tag.delimiter"] = { link = "Delimiter" },
 
-    -- Language-specific TreeSitter highlights
+    -- Language-specific Tree-sitter highlights
     -- Python
     ["@attribute.python"] = { fg = c.yellow, italic = true },
     ["@attribute.builtin.python"] = { link = "@attribute.python" },
@@ -196,7 +194,7 @@ M.setup = function(opts)
     ["@keyword.import"] = { link = "Include" },
     ["@keyword.coroutine"] = { fg = c.red },
 
-    -- Additional TreeSitter groups
+    -- Additional Tree-sitter groups
     ["@character.special"] = { link = "Special" },
 
     -- LSP Semantic tokens
@@ -235,15 +233,15 @@ M.setup = function(opts)
     LspCodeLens = { link = "LspInlayHint" },
 
     -- Diagnostics
-    DiagnosticError = { fg = c.diag_error },
-    DiagnosticWarn = { fg = c.diag_warn },
-    DiagnosticInfo = { fg = c.diag_info },
-    DiagnosticHint = { fg = c.diag_hint },
+    DiagnosticError = { fg = c.red },
+    DiagnosticWarn = { fg = c.orange },
+    DiagnosticInfo = { fg = c.cyan },
+    DiagnosticHint = { fg = c.blue },
     DiagnosticOk = { fg = c.yellow },
-    DiagnosticUnderlineError = { undercurl = true, sp = c.diag_error },
-    DiagnosticUnderlineWarn = { undercurl = true, sp = c.diag_warn },
-    DiagnosticUnderlineInfo = { undercurl = true, sp = c.diag_info },
-    DiagnosticUnderlineHint = { undercurl = true, sp = c.diag_hint },
+    DiagnosticUnderlineError = { undercurl = true, sp = c.red },
+    DiagnosticUnderlineWarn = { undercurl = true, sp = c.orange },
+    DiagnosticUnderlineInfo = { undercurl = true, sp = c.cyan },
+    DiagnosticUnderlineHint = { undercurl = true, sp = c.blue },
     DiagnosticUnderlineOk = { undercurl = true, sp = c.yellow },
     DiagnosticUnnecessary = { undercurl = true, sp = c.comment, italic = true },
 
@@ -261,7 +259,7 @@ M.setup = function(opts)
     NvimTreeGitDirtyIcon = { fg = c.orange },
     NvimTreeGitNewIcon = { fg = c.yellow },
     NvimTreeFolderIcon = { fg = c.cyan },
-    NvimTreeIndentMarker = { fg = c.nontext },
+    NvimTreeIndentMarker = { fg = c.selection },
     NvimTreeEmptyFolderName = { fg = c.comment },
     NvimTreeFolderName = { fg = c.fg },
     NvimTreeSpecialFile = { fg = c.cyan, underline = true },
@@ -280,7 +278,6 @@ M.setup = function(opts)
     SnacksDiffContextLineNr = { link = "LineNr" },
 
     -- nvim-cmp
-    CmpItemAbbr = { fg = c.fg },
     CmpItemAbbrMatch = { fg = c.yellow, bold = true },
     CmpItemAbbrMatchFuzzy = { link = "CmpItemAbbrMatch" },
     CmpItemKind = { fg = c.cyan },
@@ -294,13 +291,10 @@ M.setup = function(opts)
     CmpItemKindSnippet = { fg = c.orange },
 
     -- Indent Blankline
-    IblIndent = { fg = c.nontext },
     IblScope = { fg = c.comment },
 
     -- Which-key
     WhichKey = { fg = c.cyan },
-    WhichKeyGroup = { link = "WhichKey" },
-    WhichKeyDesc = { fg = c.fg },
     WhichKeySeparator = { fg = c.comment },
 
     -- Lazy.nvim
@@ -328,10 +322,8 @@ M.setup = function(opts)
     NeogitCommitViewHeader = { fg = c.black, bg = c.orange },
     NeogitActiveItem = { fg = c.black, bg = c.orange, bold = true },
     -- Commit popup flags
-    NeogitPopupSwitchEnabled = { fg = c.orange },
     NeogitPopupSwitchDisabled = { fg = c.comment },
     -- Graph colors
-    NeogitGraphRed = { fg = c.red },
     NeogitGraphWhite = { fg = c.fg },
     NeogitGraphYellow = { fg = c.yellow },
     NeogitGraphGreen = { fg = c.green },
@@ -339,7 +331,6 @@ M.setup = function(opts)
     NeogitGraphBlue = { fg = c.blue },
     NeogitGraphPurple = { fg = c.magenta },
     NeogitGraphGray = { fg = c.comment },
-    NeogitGraphOrange = { fg = c.orange },
 
     -- Rainbow Delimiters
     RainbowDelimiterRed = { fg = c.red },

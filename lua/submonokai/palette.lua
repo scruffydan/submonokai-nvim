@@ -31,21 +31,6 @@ local c = {
   lualine_blue = "#00a6ff",        -- replace mode accent
 }
 
-c.white = c.fg
-
--- Extended palette for UI
-c.nontext = c.selection
-c.linenr = c.comment
-c.statusline = c.sidebar
-c.menu_sel = c.selection
-c.fold = c.cursorline
-
--- Diagnostics
-c.diag_error = c.red
-c.diag_warn = c.orange
-c.diag_info = c.cyan
-c.diag_hint = c.blue
-
 -- Diff backgrounds: green, orange, and red mixed into bg, so code keeps its own colors
 c.diff_add = "#353b24"
 c.diff_change = "#38311f"
