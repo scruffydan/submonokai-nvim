@@ -114,7 +114,7 @@ M.setup = function(opts)
     Keyword = { fg = c.cyan },
     Exception = { fg = c.magenta },
     PreProc = { fg = c.cyan },
-    Include = { fg = c.red },
+    Include = { link = "PreProc" },
     Define = { link = "PreProc" },
     Macro = { link = "PreProc" },
     PreCondit = { link = "PreProc" },
@@ -216,7 +216,7 @@ M.setup = function(opts)
 
     -- TypeScript/JavaScript
     ["@keyword.import"] = { link = "Include" },
-    ["@keyword.coroutine"] = { link = "@keyword.import" },
+    ["@keyword.coroutine"] = { fg = c.red },
 
     -- HTML/JSX
     ["@tag.builtin"] = { link = "@tag" },
