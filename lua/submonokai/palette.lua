@@ -49,15 +49,15 @@ c.diag_hint = c.blue
 -- Terminal colors in ANSI order (0-15). Green is yellow and yellow is orange
 -- to match the theme's accents.
 local term_white = "#F6EDEE"
-c.terminal = {
+local terminal = {
   c.black, c.red, c.yellow, c.orange, c.blue, c.magenta, c.cyan, term_white,
   "#E0D75A", c.red, c.yellow, c.orange, c.blue, c.magenta, c.cyan, term_white,
 }
 
--- Named terminal keys (term_red, term_bright_red, ...) for existing users.
+-- Users can change these keys (term_red, term_bright_red, ...) before loading the theme.
 for i, name in ipairs({ "black", "red", "green", "yellow", "blue", "magenta", "cyan", "white" }) do
-  c["term_" .. name] = c.terminal[i]
-  c["term_bright_" .. name] = c.terminal[i + 8]
+  c["term_" .. name] = terminal[i]
+  c["term_bright_" .. name] = terminal[i + 8]
 end
 
 return c

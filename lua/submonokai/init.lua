@@ -7,9 +7,12 @@ local TRANSPARENTS = {
   "NvimTreeVertSplit",
 }
 
+local TERMINAL = { "black", "red", "green", "yellow", "blue", "magenta", "cyan", "white" }
+
 local function apply_term_colors(colors)
-  for i, color in ipairs(colors.terminal) do
-    vim.g["terminal_color_" .. (i - 1)] = color
+  for i, name in ipairs(TERMINAL) do
+    vim.g["terminal_color_" .. (i - 1)] = colors["term_" .. name]
+    vim.g["terminal_color_" .. (i + 7)] = colors["term_bright_" .. name]
   end
   vim.g.terminal_color_background = colors.bg
   vim.g.terminal_color_foreground = colors.fg
