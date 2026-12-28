@@ -1,34 +1,20 @@
 local M = {}
 
-local TRANSPARENTS = {
-  "Normal",
-  "SignColumn",
-  "NvimTreeNormal",
-  "NvimTreeVertSplit",
-}
-
-local TERMINAL = { "black", "red", "green", "yellow", "blue", "magenta", "cyan", "white" }
-
-local function apply_term_colors(colors)
-  for i, name in ipairs(TERMINAL) do
-    vim.g["terminal_color_" .. (i - 1)] = colors["term_" .. name]
-    vim.g["terminal_color_" .. (i + 7)] = colors["term_bright_" .. name]
+-- Terminal colors by ANSI number (0-15)
+local function term_colors(colors)
+  local result = {}
+  for i, name in ipairs({ "black", "red", "green", "yellow", "blue", "magenta", "cyan", "white" }) do
+    result[i - 1] = colors["term_" .. name]
+    result[i + 7] = colors["term_bright_" .. name]
   end
-  vim.g.terminal_color_background = colors.bg
-  vim.g.terminal_color_foreground = colors.fg
+  return result
 end
 
 local function apply(opts, colors)
-  apply_term_colors(colors)
-  local groups = require("submonokai.groups").setup(opts)
-
-  if opts.transparent then
-    for _, group in ipairs(TRANSPARENTS) do
-      groups[group].bg = nil
-    end
+  for i, color in pairs(term_colors(colors)) do
+    vim.g["terminal_color_" .. i] = color
   end
-
-  for group, setting in pairs(groups) do
+  for group, setting in pairs(require("submonokai.groups").setup(opts)) do
     vim.api.nvim_set_hl(0, group, setting)
   end
 end
@@ -37,9 +23,9 @@ end
 local function background_dimmer(group, color)
   local dimmed = vim.api.nvim_get_color_by_name(color)
   local original
-  local function set_bg(bg, cterm)
-    -- Pass cterm because an update otherwise copies the GUI styles over it.
-    vim.api.nvim_set_hl(0, group, { bg = bg, cterm = cterm or {}, update = true })
+  -- Unlike nvim_set_hl, :highlight keeps separate cterm styles and allows "bg" when Normal has none.
+  local function set_bg(bg)
+    vim.cmd.highlight({ args = { group, "guibg=" .. vim.fn.string(bg) } })
   end
   return function(dim)
     local current = vim.api.nvim_get_hl(0, { name = group })
@@ -48,11 +34,15 @@ local function background_dimmer(group, color)
     elseif dim and not original then
       -- Unlike nvim_get_hl, synIDattr keeps names such as "bg" and "DarkBlue".
       original = vim.fn.synIDattr(vim.fn.hlID(group), "bg", "gui")
-      original = original ~= "" and original or "NONE"
-      set_bg(color, current.cterm)
+      if original == "" then
+        original = "NONE"
+      elseif group == "Normal" and original:lower():find("^b[ga]") then
+        original = ("#%06x"):format(current.bg) -- "bg" would refer to the dimmed color.
+      end
+      set_bg(color)
     elseif not dim and original then
       if current.bg == dimmed then
-        set_bg(original, current.cterm)
+        set_bg(original)
       end
       original = nil
     end
@@ -70,6 +60,12 @@ local function setup_autocmds(opts, colors)
     options.callback = function(event)
       if vim.g.colors_name ~= "submonokai" then
         vim.api.nvim_clear_autocmds({ group = augroup })
+        for i, color in pairs(term_colors(colors)) do
+          -- Keep a color that the new theme or the user has set.
+          if vim.g["terminal_color_" .. i] == color then
+            vim.g["terminal_color_" .. i] = nil
+          end
+        end
       elseif callback then
         callback(event)
       end
@@ -77,7 +73,7 @@ local function setup_autocmds(opts, colors)
     vim.api.nvim_create_autocmd(events, options)
   end
 
-  on("ColorScheme", { desc = "Clear Submonokai callbacks when switching themes" })
+  on("ColorScheme", { desc = "Clean up when switching themes" })
 
   on("TextYankPost", {
     desc = "Highlight yanked text",
@@ -105,20 +101,21 @@ local function setup_autocmds(opts, colors)
   on("ModeChanged", {
     pattern = { "*:[iR]*", "[iR]*:*" },
     desc = "Dim the cursor line in insert mode",
-    callback = function(event)
-      dim_cursorline(event.match:find(":[iR]") ~= nil)
+    callback = function()
+      dim_cursorline(vim.api.nvim_get_mode().mode:find("^[iR]") ~= nil)
     end,
   })
 end
 
-M.opts = {
+local defaults = {
   italic_comments = true,
   transparent = false,
 }
 
 M.setup = function(opts)
-  M.opts = vim.tbl_deep_extend("force", M.opts, opts or {})
+  M.opts = vim.tbl_extend("force", defaults, opts or {})
 end
+M.setup()
 
 M.load = function()
   if vim.fn.has("nvim-0.13") ~= 1 then
@@ -126,15 +123,8 @@ M.load = function()
     return
   end
 
-  if vim.g.colors_name then
-    vim.cmd("hi clear")
-  end
-
-  if vim.fn.exists("syntax_on") == 1 then
-    vim.cmd("syntax reset")
-  end
-
   vim.o.background = "dark"
+  vim.cmd.highlight("clear")
   vim.o.termguicolors = true
   vim.g.colors_name = "submonokai"
 

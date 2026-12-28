@@ -71,8 +71,11 @@ for _, name in ipairs({ "bg", "DarkBlue" }) do
   check_insert("i<C-c>", true)
   assert(vim.fn.synIDattr(vim.fn.hlID("CursorLine"), "bg", "gui") == name, "lost background name " .. name)
 end
-vim.cmd.doautocmd("ModeChanged n:i") -- Plugins can fire this without v:event.
-vim.cmd.doautocmd("ModeChanged i:n")
+vim.cmd.doautocmd("ModeChanged n:i") -- Plugins can fire this without changing the mode.
+assert(vim.fn.synIDattr(vim.fn.hlID("CursorLine"), "bg", "gui") == "DarkBlue", "faked ModeChanged dimmed CursorLine")
+vim.api.nvim_set_hl(0, "Normal", { fg = "#abcdef", bg = "#222222" })
+vim.api.nvim_set_hl(0, "Normal", { bg = "bg", update = true })
+check_focus(0x222222, black) -- "bg" on Normal refers to itself.
 vim.api.nvim_set_hl(0, "CursorLine", { link = "Visual" })
 check_insert("i<Esc>", false)
 assert(vim.api.nvim_get_hl(0, { name = "CursorLine" }).link == "Visual", "lost CursorLine link")
@@ -87,6 +90,9 @@ for _, transparent in ipairs({ true, false }) do
   assert(count > 0 and callback_count() == count, "reload or refresh changed callbacks")
   if transparent then
     check_focus(nil, nil)
+    vim.cmd("highlight CursorLine guibg=bg") -- Normal has no background to resolve this.
+    vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("i<Esc>", true, false, true), "nx", false)
+    assert(vim.fn.synIDattr(vim.fn.hlID("CursorLine"), "bg", "gui") == "bg", "lost transparent CursorLine")
   else
     check_focus(bg, black)
   end
@@ -97,6 +103,7 @@ for _, transparent in ipairs({ true, false }) do
 
   vim.cmd.colorscheme("default")
   assert(callback_count() == 0, "ColorScheme did not clear callbacks")
+  assert(vim.g.terminal_color_1 == nil, "terminal colors survived switch")
   check_default()
 end
 
