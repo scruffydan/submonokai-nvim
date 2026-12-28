@@ -63,6 +63,7 @@ Create it before loading the theme. Dimming, yank highlighting, and terminal col
 - **Focus dimming** - The background dims when Neovim loses focus, in terminals that report it. In tmux, this requires `set -g focus-events on` in tmux.conf. With `transparent = true`, the active window stays transparent through focus changes.
 - **Insert mode cursor line** - With `cursorline` enabled, the line dims in Insert and Replace modes and returns to its previous color on exit, including Ctrl-C.
 - **Inactive window dimming** - Non-focused windows have a slightly dimmed background
+- **Diff tints** - Added, changed, and removed lines get a green, orange, or red background tint, and the code keeps its own colors
 - **Terminal colors** - Full ANSI 16-color palette for terminal buffers. To change one, set its key before loading the theme, such as `require("submonokai.palette").term_red = "#FF0000"`. Bright colors use `term_bright_red` and so on.
 
 Focus and cursor line dimming preserve custom highlight attributes and leave linked groups alone.
@@ -106,6 +107,7 @@ require("lualine").setup({
 - Indent Blankline
 - Which-key
 - Lazy.nvim
+- Snacks (diffs)
 - Mason
 - Neogit
 - Lualine
