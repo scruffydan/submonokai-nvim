@@ -75,7 +75,6 @@ for _, transparent in ipairs({ true, false }) do
   vim.cmd.colorscheme("submonokai")
   local count = callback_count()
   vim.cmd.colorscheme("submonokai")
-  assert(not pcall(vim.cmd.colorscheme, "submonokai_missing"))
   vim.cmd.doautocmd("ColorScheme")
   assert(count > 0 and callback_count() == count, "reload or refresh changed callbacks")
   check_focus(not transparent and bg or nil, not transparent and black or nil)

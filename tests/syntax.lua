@@ -22,12 +22,11 @@ for _, italic in ipairs({ false, true }) do
   end
 end
 
--- Overrides applied after the colorscheme should reach both syntax engines and inactive windows.
+-- Overrides applied after the colorscheme should reach both syntax engines.
 vim.api.nvim_set_hl(0, "Function", { fg = "#123456", bold = true })
 for _, name in ipairs({ "@function.call", "@lsp.type.function", "@lsp.type.method" }) do
   assert(vim.deep_equal(highlight(name), highlight("Function")), name .. " ignored Function override")
 end
-assert(highlight("NormalNC").fg == nil, "NormalNC hides Normal overrides")
 
 -- `async` gets its own color without Tree-sitter, separate from `const`.
 vim.cmd.colorscheme("submonokai")

@@ -28,46 +28,38 @@ local function setup_autocmds(opts, colors)
 
   -- ColorScheme can be replayed or suppressed, so check the active theme
   -- before applying any highlights as well as when a switch is announced.
-  local function on(events, options)
-    local callback = options.callback
-    options.group = augroup
-    options.callback = function(event)
-      if vim.g.colors_name == "submonokai" then
-        callback(event)
-      else
-        vim.api.nvim_clear_autocmds({ group = augroup })
-      end
-    end
-    vim.api.nvim_create_autocmd(events, options)
+  local function on(events, desc, callback)
+    vim.api.nvim_create_autocmd(events, {
+      group = augroup,
+      desc = desc,
+      callback = function(event)
+        if vim.g.colors_name == "submonokai" then
+          callback(event)
+        else
+          vim.api.nvim_clear_autocmds({ group = augroup })
+        end
+      end,
+    })
   end
 
   local dim_cursorline = background_dimmer("CursorLine", colors.black)
   -- Ctrl-C skips InsertLeave, but still triggers ModeChanged.
   -- ColorScheme covers reloads in insert mode, after the user's own changes.
-  on({ "ModeChanged", "ColorScheme" }, {
-    desc = "Dim the cursor line in insert mode",
-    callback = function()
-      dim_cursorline(vim.api.nvim_get_mode().mode:find("^[iR]") ~= nil)
-    end,
-  })
+  on({ "ModeChanged", "ColorScheme" }, "Dim the cursor line in insert mode", function()
+    dim_cursorline(vim.api.nvim_get_mode().mode:find("^[iR]") ~= nil)
+  end)
 
   -- Dim opaque backgrounds. tmux needs `set -g focus-events on` for this.
   if not opts.transparent then
     local dim_normal = background_dimmer("Normal", colors.black)
-    on({ "FocusLost", "FocusGained" }, {
-      desc = "Dim the background while unfocused",
-      callback = function(event)
-        dim_normal(event.event == "FocusLost")
-      end,
-    })
+    on({ "FocusLost", "FocusGained" }, "Dim the background while unfocused", function(event)
+      dim_normal(event.event == "FocusLost")
+    end)
   end
 
-  on("TextYankPost", {
-    desc = "Highlight yanked text",
-    callback = function()
-      vim.hl.hl_op({ higroup = "YankHighlight", timeout = 200 })
-    end,
-  })
+  on("TextYankPost", "Highlight yanked text", function()
+    vim.hl.hl_op({ higroup = "YankHighlight", timeout = 200 })
+  end)
 
   -- Neovim drops a dark theme here without a ColorScheme event, but keeps its extra groups.
   vim.api.nvim_create_autocmd("OptionSet", {
@@ -76,7 +68,7 @@ local function setup_autocmds(opts, colors)
     nested = true,
     desc = "Load the default theme when switching to a light background",
     callback = function()
-      if not vim.g.colors_name then
+      if vim.v.option_new == "light" and not vim.g.colors_name then
         vim.cmd.colorscheme("default")
       end
     end,

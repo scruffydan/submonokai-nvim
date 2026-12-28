@@ -277,7 +277,7 @@ M.setup = function(opts)
     SnacksDiffContext = { link = "Normal" },
     SnacksDiffContextLineNr = { link = "LineNr" },
 
-    -- nvim-cmp
+    -- nvim-cmp (it gives CmpItemAbbr the Pmenu text color)
     CmpItemAbbrMatch = { fg = c.yellow, bold = true },
     CmpItemAbbrMatchFuzzy = { link = "CmpItemAbbrMatch" },
     CmpItemKind = { fg = c.cyan },
