@@ -47,9 +47,11 @@ vim.cmd.colorscheme("submonokai")
 
 - **Yank highlighting** - Visual feedback when yanking text
 - **Focus dimming** - The background dims when a tmux pane loses focus (requires `set -g focus-events on` in tmux.conf). With `transparent = true`, the active window stays transparent through focus changes.
-- **Insert mode cursor line** - Cursor line changes color in insert mode for another visual indicator of location
+- **Insert mode cursor line** - With `cursorline` enabled, the line dims in Insert and Replace modes and returns to its previous color on exit, including Ctrl-C.
 - **Inactive window dimming** - Non-focused windows have a slightly dimmed background
 - **Terminal colors** - Full ANSI 16-color palette for terminal buffers
+
+Focus and cursor line dimming preserve custom highlight attributes and leave linked groups alone.
 
 ## Lualine
 

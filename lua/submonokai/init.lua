@@ -58,6 +58,29 @@ local function apply(opts, colors)
   end
 end
 
+-- :highlight updates just guibg. Leave user links and intervening changes intact.
+local function background_dimmer(group, color)
+  local id = vim.fn.hlID(group)
+  local original
+  return function(dim)
+    if vim.fn.synIDtrans(id) ~= id then
+      original = nil
+      return
+    end
+
+    local bg = vim.fn.synIDattr(id, "bg#", "gui")
+    if dim and not original then
+      original = bg == "" and "NONE" or bg
+      vim.cmd.highlight(group, "guibg=" .. color)
+    elseif not dim and original then
+      if bg == color:lower() then
+        vim.cmd.highlight(group, "guibg=" .. original)
+      end
+      original = nil
+    end
+  end
+end
+
 local function setup_autocmds(opts, colors)
   local augroup = vim.api.nvim_create_augroup("Submonokai", { clear = true })
 
@@ -90,20 +113,22 @@ local function setup_autocmds(opts, colors)
 
   -- Dim opaque backgrounds with `set -g focus-events on` in tmux.conf.
   if not opts.transparent then
+    local dim_normal = background_dimmer("Normal", colors.black)
     on({ "FocusLost", "FocusGained" }, {
       desc = "Dim the background while unfocused",
       callback = function(event)
-        local bg = event.event == "FocusLost" and colors.black or colors.bg
-        vim.api.nvim_set_hl(0, "Normal", { fg = colors.fg, bg = bg })
+        dim_normal(event.event == "FocusLost")
       end,
     })
   end
 
-  on({ "InsertEnter", "InsertLeave" }, {
+  -- Ctrl-C skips InsertLeave, but still triggers ModeChanged.
+  local dim_cursorline = background_dimmer("CursorLine", colors.black)
+  on("ModeChanged", {
+    pattern = { "*:[iR]*", "[iR]*:*" },
     desc = "Dim the cursor line in insert mode",
-    callback = function(event)
-      local bg = event.event == "InsertEnter" and colors.black or colors.cursorline
-      vim.api.nvim_set_hl(0, "CursorLine", { bg = bg })
+    callback = function()
+      dim_cursorline(vim.v.event.new_mode:match("^[iR]") ~= nil)
     end,
   })
 end
@@ -127,7 +152,7 @@ M.load = function()
     vim.cmd("hi clear")
   end
 
-  if vim.fn.exists("syntax_on") then
+  if vim.fn.exists("syntax_on") == 1 then
     vim.cmd("syntax reset")
   end
 
