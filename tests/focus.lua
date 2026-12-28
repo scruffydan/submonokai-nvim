@@ -64,6 +64,21 @@ vim.cmd.doautocmd("FocusLost")
 vim.api.nvim_set_hl(0, "Normal", { fg = "#abcdef", bg = "#333333" })
 vim.cmd.doautocmd("FocusGained")
 assert(highlight("Normal").bg == 0x333333, "FocusGained overwrote a newer background")
+vim.api.nvim_set_hl(0, "Normal", { fg = "#abcdef", bg = "#222222", bold = true, cterm = { italic = true } })
+check_focus(0x222222, black) -- Separate terminal styles survive.
+for _, name in ipairs({ "bg", "DarkBlue" }) do
+  vim.api.nvim_set_hl(0, "CursorLine", { bg = name })
+  check_insert("i<C-c>", true)
+  assert(vim.fn.synIDattr(vim.fn.hlID("CursorLine"), "bg", "gui") == name, "lost background name " .. name)
+end
+vim.cmd.doautocmd("ModeChanged n:i") -- Plugins can fire this without changing the mode.
+assert(vim.fn.synIDattr(vim.fn.hlID("CursorLine"), "bg", "gui") == "DarkBlue", "faked ModeChanged dimmed CursorLine")
+vim.api.nvim_set_hl(0, "Normal", { fg = "#abcdef", bg = "#222222" })
+vim.api.nvim_set_hl(0, "Normal", { bg = "bg", update = true })
+check_focus(0x222222, black) -- "bg" on Normal refers to itself.
+vim.cmd("highlight Normal guibg=NONE")
+vim.cmd("highlight Normal guibg=bg")
+check_focus(nil, black) -- Here it refers to nothing.
 vim.api.nvim_set_hl(0, "CursorLine", { link = "Visual" })
 check_insert("i<Esc>", false)
 assert(vim.api.nvim_get_hl(0, { name = "CursorLine" }).link == "Visual", "lost CursorLine link")
@@ -78,6 +93,9 @@ for _, transparent in ipairs({ true, false }) do
   assert(count > 0 and callback_count() == count, "reload or refresh changed callbacks")
   if transparent then
     check_focus(nil, nil)
+    vim.cmd("highlight CursorLine guibg=bg") -- Normal has no background to resolve this.
+    vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("i<Esc>", true, false, true), "nx", false)
+    assert(vim.fn.synIDattr(vim.fn.hlID("CursorLine"), "bg", "gui") == "bg", "lost transparent CursorLine")
   else
     check_focus(bg, black)
   end
@@ -88,9 +106,30 @@ for _, transparent in ipairs({ true, false }) do
 
   vim.cmd.colorscheme("default")
   assert(callback_count() == 0, "ColorScheme did not clear callbacks")
+  assert(vim.g.terminal_color_1 == nil, "terminal colors survived switch")
   check_default()
 end
 
+-- Reloading in insert mode keeps the cursor line dim, and keeps the user's own color.
+vim.api.nvim_create_autocmd("ColorScheme", {
+  pattern = "submonokai",
+  callback = function()
+    vim.api.nvim_set_hl(0, "CursorLine", { bg = "#223344" })
+  end,
+})
 vim.cmd.colorscheme("submonokai")
+local reloaded
+vim.keymap.set("i", "<F2>", function()
+  vim.cmd.colorscheme("submonokai")
+  reloaded = highlight("CursorLine").bg
+end)
+vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("i<F2><Esc>", true, false, true), "mx", false)
+assert(reloaded == black, "reload in insert mode brightened CursorLine")
+assert(highlight("CursorLine").bg == 0x223344, "reload in insert mode lost a custom CursorLine")
+
 vim.cmd("noautocmd colorscheme default")
 check_default()
+
+vim.cmd.colorscheme("submonokai")
+vim.o.background = "light" -- Neovim drops the theme without a ColorScheme event.
+assert(callback_count() == 0 and vim.g.terminal_color_1 == nil, "light background did not clean up")
