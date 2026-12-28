@@ -64,9 +64,9 @@ Create it before loading the theme. Dimming and yank highlighting turn off if an
 - **Insert mode cursor line** - With `cursorline` enabled, the line dims in Insert and Replace modes and returns to its previous color on exit, including Ctrl-C.
 - **Inactive window dimming** - Non-focused windows have a slightly dimmed background
 - **Diff tints** - Added, changed, and removed lines get a green, orange, or red background tint, and the code keeps its own colors
-- **Terminal colors** - Full ANSI 16-color palette for terminal buffers. To change one, set its key before loading the theme, such as `require("submonokai.palette").term_red = "#FF0000"`. Bright colors use `term_bright_red` and so on. Terminals that are already open keep their colors.
+- **Terminal colors** - Full ANSI 16-color palette for terminal buffers. To change one, set its key before loading the theme, such as `require("submonokai.palette").term_red = "#FF0000"`. Bright colors use `term_bright_red` and so on. Terminals that are already open keep their colors, and new ones keep this palette if you switch to a theme that doesn't set one.
 
-Focus and cursor line dimming preserve custom highlight attributes and leave linked groups alone.
+Focus and cursor line dimming restore custom colors and styles, and leave linked groups alone. A `CursorLine` background set to `bg` comes back as a fixed color, so use `NONE` if it should follow `Normal`.
 
 ## Lualine
 
