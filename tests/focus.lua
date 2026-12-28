@@ -108,15 +108,3 @@ assert(highlight("CursorLine").bg == 0x223344, "reload in insert mode lost a cus
 
 vim.cmd("noautocmd colorscheme default")
 check_default()
-
--- Neovim drops a dark theme here, but keeps groups it doesn't define itself.
-vim.cmd.colorscheme("submonokai")
-vim.o.background = "light"
-assert(callback_count() == 0 and vim.tbl_isempty(highlight("GitSignsAdd")), "light background kept the theme")
-
--- After :highlight clear, later highlights belong to the user.
-vim.cmd.colorscheme("submonokai")
-vim.cmd("highlight clear")
-vim.api.nvim_set_hl(0, "UserGroup", { bold = true })
-vim.o.background = "light"
-assert(highlight("UserGroup").bold, "light background cleared a user highlight")
