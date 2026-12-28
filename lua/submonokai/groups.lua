@@ -133,6 +133,22 @@ M.setup = function(opts)
     Error = { fg = c.red },
     Todo = { fg = c.orange, bold = true },
 
+    -- Syntax files that bypass the standard groups for imports, async, and escapes
+    goImport = { link = "Include" },
+    javaScriptAsync = { link = "@keyword.coroutine" }, -- from after/syntax/javascript.vim
+    typescriptAsyncFor = { link = "@keyword.coroutine" },
+    typescriptAsyncFuncKeyword = { link = "@keyword.coroutine" },
+    typescriptObjectAsyncKeyword = { link = "@keyword.coroutine" },
+    rustAsync = { link = "@keyword.coroutine" },
+    rustAwait = { link = "@keyword.coroutine" },
+    cssUnicodeEscape = { link = "SpecialChar" },
+    goSpecialString = { link = "SpecialChar" },
+    javaScriptSpecial = { link = "SpecialChar" },
+    jsonEscape = { link = "SpecialChar" },
+    pythonEscape = { link = "SpecialChar" },
+    rustEscape = { link = "SpecialChar" },
+    typescriptSpecial = { link = "SpecialChar" },
+
     -- TreeSitter highlights (simplified)
     ["@comment"] = { link = "Comment" },
     ["@punctuation.delimiter"] = { link = "Delimiter" },
@@ -182,12 +198,6 @@ M.setup = function(opts)
     ["@markup.heading"] = { fg = c.orange, bold = true },
     ["@markup.link"] = { fg = c.cyan, underline = true },
     ["@markup.link.label"] = { fg = c.cyan },
-    ["@markup.heading.1.markdown_inline"] = { fg = c.cyan, bold = true },
-    ["@markup.heading.2.markdown_inline"] = { link = "@markup.heading.1.markdown_inline" },
-    ["@markup.heading.3.markdown_inline"] = { link = "@markup.heading.1.markdown_inline" },
-    ["@markup.heading.4.markdown_inline"] = { link = "@markup.heading.1.markdown_inline" },
-    ["@markup.heading.5.markdown_inline"] = { link = "@markup.heading.1.markdown_inline" },
-    ["@markup.heading.6.markdown_inline"] = { link = "@markup.heading.1.markdown_inline" },
     ["@markup.list"] = { fg = c.red },
     ["@markup.list.checked"] = { fg = c.yellow },
     ["@markup.list.unchecked"] = { fg = c.comment },
@@ -259,7 +269,7 @@ M.setup = function(opts)
     -- Additional LSP Types
     ["@lsp.type.event"] = { fg = c.orange },
     ["@lsp.type.formatSpecifier"] = { fg = c.magenta },
-    ["@lsp.type.escapeSequence"] = { fg = c.magenta },
+    ["@lsp.type.escapeSequence"] = { link = "@string.escape" },
     ["@lsp.type.label"] = { fg = c.cyan },
     ["@lsp.type.selfKeyword"] = { fg = c.magenta },
     ["@lsp.type.selfParameter"] = { fg = c.magenta },
@@ -317,6 +327,7 @@ M.setup = function(opts)
     DiagnosticFloatingWarn = { link = "DiagnosticWarn" },
     DiagnosticFloatingInfo = { link = "DiagnosticInfo" },
     DiagnosticFloatingHint = { link = "DiagnosticHint" },
+    DiagnosticDeprecated = { strikethrough = true },
     DiagnosticUnnecessary = { undercurl = true, sp = c.comment, italic = true },
 
     -- Git Signs
