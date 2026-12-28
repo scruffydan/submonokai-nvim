@@ -304,6 +304,7 @@ M.setup = function(opts)
     DiagnosticUnderlineWarn = { undercurl = true, sp = c.diag_warn },
     DiagnosticUnderlineInfo = { undercurl = true, sp = c.diag_info },
     DiagnosticUnderlineHint = { undercurl = true, sp = c.diag_hint },
+    DiagnosticUnderlineOk = { undercurl = true, sp = c.yellow },
     DiagnosticSignError = { link = "DiagnosticError" },
     DiagnosticSignWarn = { link = "DiagnosticWarn" },
     DiagnosticSignInfo = { link = "DiagnosticInfo" },
