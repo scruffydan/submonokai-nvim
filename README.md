@@ -25,15 +25,11 @@ A Monokai color scheme for Neovim, inspired by Sublime Text's default Monokai th
 }
 ```
 
-### packer.nvim
+### vim.pack (built in)
 
 ```lua
-use {
-  "scruffydan/submonokai-nvim",
-  config = function()
-    vim.cmd.colorscheme("submonokai")
-  end
-}
+vim.pack.add({ "https://github.com/scruffydan/submonokai-nvim" })
+vim.cmd.colorscheme("submonokai")
 ```
 
 ## Configuration
@@ -48,10 +44,23 @@ vim.cmd.colorscheme("submonokai")
 
 `italic_comments` applies to syntax, Tree-sitter, and LSP comments. Matching highlights inherit customizations to standard groups such as `Comment` and `Function`.
 
+To change highlights, use a `ColorScheme` autocommand so your changes survive a reload:
+
+```lua
+vim.api.nvim_create_autocmd("ColorScheme", {
+  pattern = "submonokai",
+  callback = function()
+    vim.api.nvim_set_hl(0, "Function", { fg = "#B3E435" })
+  end,
+})
+```
+
+Create it before loading the theme. Dimming, yank highlighting, and terminal colors turn off if another colorscheme loads this one and changes `g:colors_name`.
+
 ## Features
 
 - **Yank highlighting** - Visual feedback when yanking text
-- **Focus dimming** - The background dims when a tmux pane loses focus (requires `set -g focus-events on` in tmux.conf). With `transparent = true`, the active window stays transparent through focus changes.
+- **Focus dimming** - The background dims when Neovim loses focus, in terminals that report it. In tmux, this requires `set -g focus-events on` in tmux.conf. With `transparent = true`, the active window stays transparent through focus changes.
 - **Insert mode cursor line** - With `cursorline` enabled, the line dims in Insert and Replace modes and returns to its previous color on exit, including Ctrl-C.
 - **Inactive window dimming** - Non-focused windows have a slightly dimmed background
 - **Terminal colors** - Full ANSI 16-color palette for terminal buffers. To change one, set its key before loading the theme, such as `require("submonokai.palette").term_red = "#FF0000"`. Bright colors use `term_bright_red` and so on.
