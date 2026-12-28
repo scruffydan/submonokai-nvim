@@ -19,14 +19,14 @@ M.setup = function(opts)
     NormalFloat = { link = "Normal" },
     Cursor = { fg = c.bg, bg = c.fg },
     CursorLine = { bg = c.cursorline },
-    CursorLineNr = { fg = c.yellow },
+    CursorLineNr = { fg = c.yellow, bg = opaque(c.black) },
     CursorColumn = { link = "CursorLine" },
     ColorColumn = { link = "CursorLine" },
     LineNr = { fg = c.linenr, bg = opaque(c.black) },
     SignColumn = { bg = opaque(c.black) },
     WinSeparator = { fg = c.orange },
     Folded = { fg = c.comment, bg = c.fold },
-    FoldColumn = { fg = c.comment },
+    FoldColumn = { fg = c.comment, bg = opaque(c.black) },
     NonText = { fg = c.nontext },
     SpecialKey = { fg = c.orange },
     EndOfBuffer = { fg = c.bg },
@@ -45,15 +45,12 @@ M.setup = function(opts)
     -- Popup menu
     Pmenu = { fg = c.fg, bg = c.sidebar },
     PmenuSel = { fg = c.fg, bg = c.menu_sel },
-    PmenuSbar = { bg = c.sidebar },
     PmenuThumb = { bg = c.selection },
 
     -- Status/Tab line
     StatusLine = { fg = c.fg, bg = c.statusline },
     StatusLineNC = { fg = c.comment, bg = c.statusline },
-    TabLine = { fg = c.comment, bg = c.statusline },
     TabLineSel = { fg = c.fg, bg = c.bg },
-    TabLineFill = { bg = c.statusline },
     WildMenu = { fg = c.black, bg = c.yellow },
 
     -- Messages
@@ -100,7 +97,7 @@ M.setup = function(opts)
     WinBar = { link = "Normal" },
     WinBarNC = { fg = c.comment, bg = opaque(c.bg) },
 
-    -- Syntax (simplified - 5 main colors)
+    -- Syntax
     Comment = { fg = c.comment, italic = opts.italic_comments ~= false },
     Constant = { fg = c.cyan },
     String = { fg = c.yellow },
@@ -147,7 +144,7 @@ M.setup = function(opts)
     javaScriptRegexpString = { link = "@string.regexp" },
     typescriptRegexpString = { link = "@string.regexp" },
 
-    -- TreeSitter highlights (simplified)
+    -- TreeSitter highlights
     ["@punctuation.special"] = { link = "Delimiter" },
 
     ["@constant.builtin"] = { link = "@constant" },
@@ -195,36 +192,20 @@ M.setup = function(opts)
     ["@label.json"] = { fg = c.red },
     ["@label.jsonc"] = { link = "@label.json" },
 
-    -- Go/C labels
-    ["@label.c"] = { fg = c.cyan, italic = true },
-    ["@label.go"] = { link = "@label.c" },
-
-    -- TypeScript/JavaScript
+    -- Imports and async
     ["@keyword.import"] = { link = "Include" },
     ["@keyword.coroutine"] = { fg = c.red },
-
-    -- HTML/JSX
-    ["@tag.builtin"] = { link = "@tag" },
 
     -- Additional TreeSitter groups
     ["@character.special"] = { link = "Special" },
 
     -- LSP Semantic tokens
-    -- Types
-    ["@lsp.type.typeParameter"] = { link = "@lsp.type.parameter" },
+    -- Left to Tree-sitter, which tells if from return and constants or self from plain variables
+    ["@lsp.type.keyword"] = {},
+    ["@lsp.type.variable"] = {},
 
-    -- Functions and Methods
-    ["@lsp.type.macro"] = { fg = c.cyan },
-
-    -- Keywords and Language Constructs
-    ["@lsp.type.keyword"] = {}, -- Tree-sitter tells if, return, and other keywords apart
     ["@lsp.type.modifier"] = { fg = c.cyan },
-
-    -- Literals
     ["@lsp.type.boolean"] = { link = "Boolean" },
-
-    -- Additional LSP Types
-    ["@lsp.type.event"] = { fg = c.orange },
     ["@lsp.type.formatSpecifier"] = { link = "SpecialChar" },
     ["@lsp.type.escapeSequence"] = { link = "@string.escape" },
     ["@lsp.type.label"] = { link = "@label" },
@@ -245,13 +226,11 @@ M.setup = function(opts)
 
     -- Language-specific semantic tokens
     ["@lsp.typemod.function.builtin"] = { link = "@lsp.typemod.function.defaultLibrary" },
-    ["@lsp.typemod.variable.global"] = { fg = c.fg },
     ["@lsp.typemod.variable.static"] = { link = "@lsp.typemod.function.defaultLibrary" },
     ["@lsp.typemod.method.static"] = { link = "@lsp.typemod.function.defaultLibrary" },
 
     -- LSP References and Signatures
     LspReferenceText = { bg = c.selection, underline = true },
-    LspSignatureActiveParameter = { bg = c.selection },
     LspInlayHint = { fg = c.comment, italic = true },
     LspCodeLens = { link = "LspInlayHint" },
 
@@ -266,7 +245,6 @@ M.setup = function(opts)
     DiagnosticUnderlineInfo = { undercurl = true, sp = c.diag_info },
     DiagnosticUnderlineHint = { undercurl = true, sp = c.diag_hint },
     DiagnosticUnderlineOk = { undercurl = true, sp = c.yellow },
-    DiagnosticDeprecated = { strikethrough = true },
     DiagnosticUnnecessary = { undercurl = true, sp = c.comment, italic = true },
 
     -- Git Signs
@@ -292,11 +270,9 @@ M.setup = function(opts)
     NvimTreeWinSeparator = { fg = c.sidebar, bg = opaque(c.sidebar) },
 
     -- Telescope
-    TelescopeNormal = { link = "Normal" },
     TelescopeBorder = { fg = c.grey },
     TelescopePromptPrefix = { fg = c.magenta },
     TelescopeSelectionCaret = { link = "TelescopePromptPrefix" },
-    TelescopeSelection = { link = "Visual" },
     TelescopeMatching = { fg = c.yellow, bold = true },
 
     -- nvim-cmp
@@ -307,16 +283,11 @@ M.setup = function(opts)
     CmpItemMenu = { fg = c.comment },
     CmpItemKindMethod = { fg = c.yellow },
     CmpItemKindFunction = { link = "CmpItemKindMethod" },
-    CmpItemKindConstructor = { link = "CmpItemKind" },
     CmpItemKindVariable = { link = "CmpItemAbbr" },
-    CmpItemKindClass = { link = "CmpItemKind" },
-    CmpItemKindInterface = { link = "CmpItemKind" },
     CmpItemKindModule = { link = "CmpItemAbbr" },
     CmpItemKindProperty = { link = "CmpItemAbbr" },
-    CmpItemKindKeyword = { link = "CmpItemKind" },
     CmpItemKindText = { link = "CmpItemAbbr" },
     CmpItemKindSnippet = { fg = c.orange },
-    CmpItemKindConstant = { link = "CmpItemKind" },
 
     -- Indent Blankline
     IblIndent = { fg = c.nontext },
