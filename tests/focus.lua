@@ -64,6 +64,15 @@ vim.cmd.doautocmd("FocusLost")
 vim.api.nvim_set_hl(0, "Normal", { fg = "#abcdef", bg = "#333333" })
 vim.cmd.doautocmd("FocusGained")
 assert(highlight("Normal").bg == 0x333333, "FocusGained overwrote a newer background")
+vim.api.nvim_set_hl(0, "Normal", { fg = "#abcdef", bg = "#222222", bold = true, cterm = { italic = true } })
+check_focus(0x222222, black) -- Separate terminal styles survive.
+for _, name in ipairs({ "bg", "DarkBlue" }) do
+  vim.api.nvim_set_hl(0, "CursorLine", { bg = name })
+  check_insert("i<C-c>", true)
+  assert(vim.fn.synIDattr(vim.fn.hlID("CursorLine"), "bg", "gui") == name, "lost background name " .. name)
+end
+vim.cmd.doautocmd("ModeChanged n:i") -- Plugins can fire this without v:event.
+vim.cmd.doautocmd("ModeChanged i:n")
 vim.api.nvim_set_hl(0, "CursorLine", { link = "Visual" })
 check_insert("i<Esc>", false)
 assert(vim.api.nvim_get_hl(0, { name = "CursorLine" }).link == "Visual", "lost CursorLine link")

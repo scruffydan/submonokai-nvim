@@ -37,16 +37,22 @@ end
 local function background_dimmer(group, color)
   local dimmed = vim.api.nvim_get_color_by_name(color)
   local original
+  local function set_bg(bg, cterm)
+    -- Pass cterm because an update otherwise copies the GUI styles over it.
+    vim.api.nvim_set_hl(0, group, { bg = bg, cterm = cterm or {}, update = true })
+  end
   return function(dim)
     local current = vim.api.nvim_get_hl(0, { name = group })
     if current.link then
       original = nil
     elseif dim and not original then
-      original = current.bg or "NONE"
-      vim.api.nvim_set_hl(0, group, { bg = color, update = true })
+      -- Unlike nvim_get_hl, synIDattr keeps names such as "bg" and "DarkBlue".
+      original = vim.fn.synIDattr(vim.fn.hlID(group), "bg", "gui")
+      original = original ~= "" and original or "NONE"
+      set_bg(color, current.cterm)
     elseif not dim and original then
       if current.bg == dimmed then
-        vim.api.nvim_set_hl(0, group, { bg = original, update = true })
+        set_bg(original, current.cterm)
       end
       original = nil
     end
@@ -99,8 +105,8 @@ local function setup_autocmds(opts, colors)
   on("ModeChanged", {
     pattern = { "*:[iR]*", "[iR]*:*" },
     desc = "Dim the cursor line in insert mode",
-    callback = function()
-      dim_cursorline(vim.v.event.new_mode:match("^[iR]") ~= nil)
+    callback = function(event)
+      dim_cursorline(event.match:find(":[iR]") ~= nil)
     end,
   })
 end
