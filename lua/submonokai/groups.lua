@@ -70,10 +70,10 @@ M.setup = function(opts)
     MatchParen = { fg = c.fg, bg = c.selection, bold = true },
 
     -- Diff
-    DiffAdd = { fg = c.yellow },
-    DiffChange = { fg = c.orange },
-    DiffDelete = { fg = c.red },
-    DiffText = { fg = c.yellow, bg = c.selection },
+    DiffAdd = { bg = c.diff_add },
+    DiffChange = { bg = c.diff_change },
+    DiffDelete = { fg = c.red, bg = c.diff_delete },
+    DiffText = { bg = c.diff_text },
     Added = { fg = c.yellow },
     Changed = { fg = c.orange },
     Removed = { fg = c.red },
@@ -274,6 +274,10 @@ M.setup = function(opts)
     TelescopePromptPrefix = { fg = c.magenta },
     TelescopeSelectionCaret = { link = "TelescopePromptPrefix" },
     TelescopeMatching = { fg = c.yellow, bold = true },
+
+    -- Snacks (its diffs use DiffChange for unchanged lines)
+    SnacksDiffContext = { link = "Normal" },
+    SnacksDiffContextLineNr = { link = "LineNr" },
 
     -- nvim-cmp
     CmpItemAbbr = { fg = c.fg },
