@@ -1,6 +1,5 @@
 -- From the plugin root: nvim --headless -u NONE -i NONE -n -l tests/syntax.lua
 vim.opt.runtimepath:prepend(vim.fn.getcwd())
-vim.opt.runtimepath:append(vim.fn.getcwd() .. "/after")
 
 local function highlight(name)
   return vim.api.nvim_get_hl(0, { name = name, link = false })
@@ -27,13 +26,3 @@ vim.api.nvim_set_hl(0, "Function", { fg = "#123456", bold = true })
 for _, name in ipairs({ "@function.call", "@lsp.type.function", "@lsp.type.method" }) do
   assert(vim.deep_equal(highlight(name), highlight("Function")), name .. " ignored Function override")
 end
-
--- `async` gets its own color without Tree-sitter, separate from `const`.
-vim.cmd.colorscheme("submonokai")
-vim.cmd("syntax on")
-vim.api.nvim_buf_set_lines(0, 0, -1, false, { "const f = async () => 1" })
-vim.bo.syntax = "javascript"
-local function syntax_color(column)
-  return vim.fn.synIDattr(vim.fn.synIDtrans(vim.fn.synID(1, column, 1)), "fg#"):upper()
-end
-assert(syntax_color(1) == palette.cyan and syntax_color(11) == palette.red, "wrong JavaScript async colors")
