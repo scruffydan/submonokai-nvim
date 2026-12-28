@@ -21,6 +21,12 @@ local c = {
   grey = "#808080",
   black = "#1D1E19",
 
+  -- Diff backgrounds: green, orange, and red mixed into bg, so code keeps its own colors
+  diff_add = "#353b24",
+  diff_change = "#38311f",
+  diff_text = "#523e1b",
+  diff_delete = "#3f2a23",
+
   -- Lualine colors
   lualine_bg_dark = "#191916",     -- section c background
   lualine_bg_mid = "#2a2c25",      -- section b background
@@ -30,12 +36,6 @@ local c = {
   lualine_yellow = "#fdf277",      -- insert mode accent
   lualine_blue = "#00a6ff",        -- replace mode accent
 }
-
--- Diff backgrounds: green, orange, and red mixed into bg, so code keeps its own colors
-c.diff_add = "#353b24"
-c.diff_change = "#38311f"
-c.diff_text = "#523e1b"
-c.diff_delete = "#3f2a23"
 
 -- Terminal colors. Green is yellow and yellow is orange to match the theme's accents.
 -- Users can change these keys (term_red, term_bright_red, ...) before loading the theme.

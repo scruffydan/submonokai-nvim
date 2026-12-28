@@ -4,11 +4,12 @@ local M = {}
 local function background_dimmer(group, color)
   local dimmed = vim.api.nvim_get_color_by_name(color)
   local original
-  local function set_bg(bg)
-    vim.api.nvim_set_hl(0, group, { bg = bg, update = true })
-  end
   return function(dim)
     local current = vim.api.nvim_get_hl(0, { name = group })
+    local function set_bg(bg)
+      -- Without cterm, Neovim would copy the GUI styles over it.
+      vim.api.nvim_set_hl(0, group, { bg = bg, cterm = current.cterm or {}, update = true })
+    end
     if current.link then
       original = nil
     elseif dim and current.bg ~= dimmed then
@@ -26,8 +27,8 @@ end
 local function setup_autocmds(opts, colors)
   local augroup = vim.api.nvim_create_augroup("Submonokai", { clear = true })
 
-  -- ColorScheme can be replayed or suppressed, so check the active theme
-  -- before applying any highlights as well as when a switch is announced.
+  -- Run only while this theme is active, and otherwise remove these autocommands.
+  -- Checking every time also covers switches that don't fire ColorScheme.
   local function on(events, desc, callback)
     vim.api.nvim_create_autocmd(events, {
       group = augroup,
@@ -68,7 +69,8 @@ local function setup_autocmds(opts, colors)
     nested = true,
     desc = "Load the default theme when switching to a light background",
     callback = function()
-      if vim.v.option_new == "light" and not vim.g.colors_name then
+      -- YankHighlight is empty if the user cleared the theme with :highlight clear.
+      if not vim.g.colors_name and next(vim.api.nvim_get_hl(0, { name = "YankHighlight" })) then
         vim.cmd.colorscheme("default")
       end
     end,

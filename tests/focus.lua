@@ -58,7 +58,7 @@ end
 vim.cmd.colorscheme("submonokai")
 check_focus(bg, black) -- Default configuration before setup.
 check_insert("i<C-c>", true)
-vim.api.nvim_set_hl(0, "Normal", { fg = "#abcdef", bg = "#222222", bold = true })
+vim.api.nvim_set_hl(0, "Normal", { fg = "#abcdef", bg = "#222222", bold = true, cterm = { italic = true } })
 check_focus(0x222222, black)
 vim.cmd.doautocmd("FocusLost")
 vim.api.nvim_set_hl(0, "Normal", { fg = "#abcdef", bg = "#333333" })
@@ -113,3 +113,10 @@ check_default()
 vim.cmd.colorscheme("submonokai")
 vim.o.background = "light"
 assert(callback_count() == 0 and vim.tbl_isempty(highlight("GitSignsAdd")), "light background kept the theme")
+
+-- After :highlight clear, later highlights belong to the user.
+vim.cmd.colorscheme("submonokai")
+vim.cmd("highlight clear")
+vim.api.nvim_set_hl(0, "UserGroup", { bold = true })
+vim.o.background = "light"
+assert(highlight("UserGroup").bold, "light background cleared a user highlight")
