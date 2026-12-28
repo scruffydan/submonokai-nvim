@@ -75,15 +75,15 @@ require("lualine").setup({
 |------------|-----------|-------------------------------------|
 | Background | `#272822` | Editor background                   |
 | Foreground | `#F8F8F2` | Default text                        |
-| Red        | `#ED3A2C` | Control flow (if/for/return), errors |
+| Red        | `#ED3A2C` | Control flow (if/for/return), imports, errors |
 | Magenta    | `#FB2B71` | Operators, tags, exceptions         |
-| Green      | `#B3E435` | Available in palette                |
+| Green      | `#B3E435` | Neogit graph, Rainbow Delimiters    |
 | Yellow     | `#E6DC6D` | Strings, functions, attributes      |
 | Cyan       | `#00DFF3` | Keywords, constants, builtins       |
-| Orange     | `#FF9800` | Types, parameters, warnings         |
+| Orange     | `#FF9800` | Types, parameters, string escapes, warnings |
 | Blue       | `#0097F3` | Numbers, labels                     |
 | Grey       | `#75715E` | Comments                            |
-| Black      | `#1D1E19` | Gutter, sidebar backgrounds         |
+| Black      | `#1D1E19` | Gutter, inactive windows            |
 
 ## Plugin Support
 
