@@ -378,8 +378,7 @@ M.setup = function(opts)
     WhichKey = { fg = c.cyan },
     WhichKeyGroup = { link = "WhichKey" },
     WhichKeyDesc = { fg = c.fg },
-    WhichKeySeperator = { fg = c.comment },
-    WhichKeyFloat = { bg = c.bg },
+    WhichKeySeparator = { fg = c.comment },
 
     -- Lazy.nvim
     LazyH1 = { fg = c.black, bg = c.cyan, bold = true },
