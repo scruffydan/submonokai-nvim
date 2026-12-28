@@ -137,7 +137,6 @@ M.setup = function(opts)
 
     ["@constant"] = { link = "Constant" },
     ["@constant.builtin"] = { link = "@constant" },
-    ["@constant.macro"] = { link = "@constant" },
     ["@string"] = { link = "String" },
     ["@string.regexp"] = { fg = c.orange },
     ["@string.escape"] = { link = "@string.regexp" },
@@ -150,14 +149,9 @@ M.setup = function(opts)
 
     ["@function"] = { link = "Function" },
     ["@function.builtin"] = { fg = c.cyan },
-    ["@function.macro"] = { link = "@function" },
-    ["@function.call"] = { link = "@function" },
-    ["@function.method"] = { link = "@function" },
-    ["@function.method.call"] = { link = "@function.method" },
     ["@constructor"] = { fg = c.cyan },
 
     ["@keyword"] = { link = "Keyword" },
-    ["@keyword.function"] = { link = "@keyword" },
     ["@keyword.operator"] = { fg = c.red },
     ["@keyword.return"] = { link = "Statement" },
     ["@keyword.conditional"] = { link = "Conditional" },
@@ -168,14 +162,12 @@ M.setup = function(opts)
 
     ["@type"] = { link = "Type" },
     ["@type.builtin"] = { link = "@type" },
-    ["@type.definition"] = { link = "@type" },
     ["@module"] = { fg = c.yellow },
     ["@attribute"] = { fg = c.yellow },
 
     ["@variable"] = { link = "Identifier" },
     ["@variable.builtin"] = { fg = c.red },
     ["@variable.parameter"] = { fg = c.orange },
-    ["@variable.member"] = { link = "@variable" },
     ["@property"] = { link = "@variable" },
 
     -- Markup
@@ -184,14 +176,7 @@ M.setup = function(opts)
     ["@markup.strikethrough"] = { strikethrough = true },
     ["@markup.underline"] = { underline = true },
     ["@markup.heading"] = { fg = c.orange, bold = true },
-    ["@markup.heading.1"] = { link = "@markup.heading" },
-    ["@markup.heading.2"] = { link = "@markup.heading" },
-    ["@markup.heading.3"] = { link = "@markup.heading" },
-    ["@markup.heading.4"] = { link = "@markup.heading" },
-    ["@markup.heading.5"] = { link = "@markup.heading" },
-    ["@markup.heading.6"] = { link = "@markup.heading" },
     ["@markup.link"] = { fg = c.cyan, underline = true },
-    ["@markup.link.url"] = { link = "@markup.link" },
     ["@markup.link.label"] = { fg = c.cyan },
     ["@markup.heading.1.markdown_inline"] = { fg = c.cyan, bold = true },
     ["@markup.heading.2.markdown_inline"] = { link = "@markup.heading.1.markdown_inline" },
@@ -204,7 +189,6 @@ M.setup = function(opts)
     ["@markup.list.unchecked"] = { fg = c.comment },
     ["@markup.quote"] = { fg = c.comment, italic = true },
     ["@markup.raw"] = { fg = c.yellow },
-    ["@markup.raw.block"] = { link = "@markup.raw" },
 
     ["@tag"] = { link = "Tag" },
     ["@tag.attribute"] = { fg = c.yellow },
