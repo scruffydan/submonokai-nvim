@@ -43,6 +43,9 @@ M.setup = function(opts)
     Pmenu = { fg = c.fg, bg = c.sidebar },
     PmenuSel = { fg = c.fg, bg = c.selection },
     PmenuThumb = { bg = c.selection },
+    PmenuKind = { fg = c.cyan },
+    PmenuExtra = { fg = c.comment },
+    PmenuMatch = { fg = c.yellow, bold = true },
 
     -- Status/Tab line
     StatusLine = { fg = c.fg, bg = c.sidebar },
@@ -287,6 +290,9 @@ M.setup = function(opts)
     CmpItemKindProperty = { link = "CmpItemAbbr" },
     CmpItemKindText = { link = "CmpItemAbbr" },
     CmpItemKindSnippet = { fg = c.orange },
+
+    -- blink.cmp (its other groups follow the Pmenu groups)
+    BlinkCmpLabelMatch = { link = "PmenuMatch" },
 
     -- Indent Blankline
     IblScope = { fg = c.comment },

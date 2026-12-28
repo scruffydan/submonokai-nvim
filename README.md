@@ -100,6 +100,7 @@ require("lualine").setup({
 
 - Tree-sitter (with language-specific highlights)
 - LSP semantic tokens
+- blink.cmp
 - nvim-cmp
 - Telescope
 - NvimTree
